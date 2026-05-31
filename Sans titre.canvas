@@ -1,0 +1,11 @@
+{
+	"nodes":[
+		{"id":"903a98a63a268aa5","x":280,"y":-360,"width":250,"height":60,"type":"text","text":""},
+		{"id":"5f4e9787e70e610e","x":-120,"y":120,"width":130,"height":50,"type":"text","text":"RAM"},
+		{"id":"10ed9de5907b1664","x":-460,"y":-260,"width":120,"height":60,"type":"text","text":"Le registre "}
+	],
+	"edges":[
+		{"id":"776035fec43043a3","fromNode":"10ed9de5907b1664","fromSide":"bottom","toNode":"5f4e9787e70e610e","toSide":"top"},
+		{"id":"0c90ee6fc092dc8d","fromNode":"903a98a63a268aa5","fromSide":"bottom","toNode":"5f4e9787e70e610e","toSide":"bottom"}
+	]
+}
