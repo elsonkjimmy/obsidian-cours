@@ -1,0 +1,10 @@
+# Obsidian system files
+.obsidian/workspace.json
+.obsidian/workspace-mobile.json
+.obsidian/last-update.json
+.obsidian/cache/
+.obsidian/indexed-db/
+
+# OS files
+.DS_Store
+Thumbs.db

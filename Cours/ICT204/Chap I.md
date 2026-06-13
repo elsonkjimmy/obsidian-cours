@@ -241,8 +241,89 @@ yum search <mot-clé>
 yum info <package>
 ```
 
+#### 🚀 Fonctions avancées de YUM
+
+Pour aller plus loin avec YUM, voici des commandes essentielles pour un administrateur :
+
+| Commande | Description |
+| --- | --- |
+| `yum provides <fichier>` | Trouve quel package contient un fichier spécifique (équivalent de `rpm -qf`) |
+| `yum history` | Affiche l'historique de toutes les transactions (installations, suppressions) |
+| `yum history undo <ID>` | Annule une transaction spécifique (très utile pour revenir en arrière) |
+| `yum clean all` | Supprime tous les fichiers temporaires et les caches de YUM |
+| `yum check-update` | Vérifie si des mises à jour sont disponibles sans les installer |
+
+#### 📂 Gestion des dépôts (Repositories)
+
+YUM ne "connaît" pas les logiciels par magie. Il consulte des **dépôts** (serveurs distants).
+- Les fichiers de configuration des dépôts se trouvent dans : `/etc/yum.repos.d/`
+- Ils finissent par l'extension `.repo`.
+
+#### 📦 Les Groupes de paquets
+
+YUM permet d'installer des ensembles de logiciels thématiques d'un seul coup.
+- `yum grouplist` : Liste les groupes disponibles (ex: "Serveur Web", "Outils de développement").
+- `yum groupinstall "Nom du Groupe"` : Installe tous les paquets du groupe.
+
 > [!note] Remarque Sous les distributions modernes (RHEL 8+, Fedora), **YUM** a été remplacé par **DNF** (Dandified YUM), qui est plus rapide et plus fiable, mais la syntaxe des commandes reste identique.
 
 ---
+---
+
+### C. Le gestionnaire DPKG
+
+DPKG est le gestionnaire de paquets de base des distributions **Debian** et ses dérivées (Ubuntu, Deepin, etc.). Il est chargé de la gestion des paquets au format `.deb`.
+
+**Commandes principales :**
+
+| Commande | Description |
+|---|---|
+| `dpkg -i paquet.deb` | Installer un package |
+| `dpkg -r paquet` | Supprimer un package |
+| `dpkg -L paquet` | Lister les fichiers installés par un package |
+| `dpkg -l` | Lister tous les packages installés |
+
+```bash
+# Exemple d'installation
+dpkg -i mysql.deb
+```
+
+> [!note] L'outil **Alien**
+> `alien` permet de convertir un package RPM en DPKG et vice versa.
+> ```bash
+> alien -d nom-paquet    # Convertir RPM → DEB
+> alien -r nom-paquet    # Convertir DEB → RPM
+> ```
+
+---
+
+### D. Le gestionnaire APT
+
+**APT (Advanced Package Tool)** est un gestionnaire de niveau supérieur qui s'appuie sur DPKG. Il résout automatiquement les **dépendances** entre paquets, contrairement à DPKG seul.
+
+Les dépôts (sources de paquets) sont configurés dans :
+
+**Commandes principales :**
+
+|Commande|Description|
+|---|---|
+|`apt-get install paquet`|Installer un package|
+|`apt-get remove paquet`|Supprimer un package|
+|`apt-get update`|Mettre à jour la liste des paquets disponibles|
+|`apt-get upgrade`|Mettre à jour tous les packages installés|
+|`apt-cache search mot-clé`|Rechercher un package par mot-clé|
+|`apt-cache show paquet`|Afficher les informations d'un package|
+
+```bash
+# Exemples
+apt-cache search mysql
+apt-get install mysql-server
+```
+
+> [!tip] APT vs DPKG
+> 
+> - **DPKG** installe un fichier `.deb` local mais ne gère pas les dépendances
+> - **APT** télécharge automatiquement depuis les dépôts et résout toutes les dépendances
+
 
 _Fin du Chapitre I_

@@ -1,66 +1,11 @@
-# ICT 204 — Chapitre 3 : Les Systèmes d'Exploitation
+CHAP3: LIGNE DE COMMENDE
 
-> **Tags :** #ict204 #os #systemes #classification
+## A- BASH
+### 1- Role 
+c'est l'interface entre l'utilisateur et le S.E , le shell est ainsi chargé de faire lintermediaire  , entre le SE et le user grace aux lignes de cmmende saisient par ce dernier , son role consiste ainsi a lire la ligne de commande interpreter sa significatiion , executer la comande puis retourner les resultats sur les sortis , est donc un fichier executable , de les transmetre au systeme et de retourner le resultat . Il en existe pluissieurs donc plusieurs on peut citer : bash , sh, tcsh, zsh etc . 
+Chaque  utilisateur possede un shell par defaut , qui sera lance a louverture dune invente de commende 
 
----
+### 2- L'invie de commande 
 
-## I. Définition
 
-Le système d'exploitation est le logiciel de base qui permet :
-
-- De faire fonctionner un ordinateur
-- De servir d'intermédiaire entre l'utilisateur et la machine
-- De gérer les ressources matérielles et logicielles du PC
-
----
-
-## II. Classification des systèmes d'exploitation
-
-La classification repose sur plusieurs critères :
-
-- Le nombre d'utilisateurs
-- Le nombre de tâches
-- La localisation
-
----
-
-### A. Selon le nombre d'utilisateurs
-
-#### 🔹 Systèmes mono-utilisateur
-
-Permet à **un seul utilisateur** d'accéder aux ressources du PC à un instant donné.
-
-**Caractéristiques :**
-- Un seul utilisateur à la fois
-- Gestion simplifiée
-- Sécurité limitée
-
-#### 🔹 Systèmes multi-utilisateurs
-
-Permet à **plusieurs utilisateurs** d'utiliser les ressources du même PC simultanément.
-
-**Caractéristiques :**
-- Gestion des comptes utilisateurs
-- Partage des ressources
-- Protection des données
-
-> **Exemples :** Windows Server, Linux Server, Windows 10
-
----
-
-### B. Selon le nombre de tâches
-
-#### 🔹 Systèmes mono-tâche
-
-Exécute **un seul programme** à la fois.
-
-> **Exemple :** MS-DOS
-
-#### 🔹 Systèmes multi-tâches
-
-Exécute **plusieurs programmes simultanément**. Il en existe deux types :
-
-| Type                        | Fonctionnement                                                                |
-| --------------------------- | ----------------------------------------------------------------------------- |
-| **Multi-tâches coopératif** | Ce sont les programmes eux-mêmes qui libèrent le processeur                   |
-| **Multi-tâches préemptif**  | C'est le système d'exploitation qui contrôle et gère le partage du processeur |
+le shell atends des entrés au claviers , sur une ligne appellé linvete de commande ou *prompt* , un curseur qui peut etre representé par un triange fixe , clignatant indique la posision actuel de votre saisis. linviete fourni les infos dans le terminal et votre positon des les fichiers 
