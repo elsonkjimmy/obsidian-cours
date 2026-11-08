@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Static Site Generator for Obsidian Cours Portal
-Parses markdown files and generates a zero-dependency, ultra-fast web application.
+High-end, modern design with Notion/Linear aesthetics.
 """
 
 import os
@@ -11,23 +11,44 @@ import json
 ROOT_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 SITE_DIR = os.path.join(ROOT_DIR, "site")
 
+COURSE_META = {
+    # L3
+    "ICT300": {"name": "Bases de Données Avancées", "icon": "💾", "color": "indigo", "tag": "Data & Backend"},
+    "ICT301": {"name": "Software & System Security", "icon": "🛡️", "color": "rose", "tag": "Cybersécurité"},
+    "ICT303": {"name": "Réseaux & Télécommunications", "icon": "🌐", "color": "cyan", "tag": "Réseaux"},
+    "ICT305": {"name": "Développement d'Applications Mobiles", "icon": "📱", "color": "emerald", "tag": "Mobile"},
+    "ICT307": {"name": "Génie Logiciel & Conception", "icon": "⚙️", "color": "amber", "tag": "Software Eng."},
+    "ICT313": {"name": "Systèmes & Architectures Distribuées", "icon": "⚡", "color": "blue", "tag": "Distributed Sys"},
+    "ICT315": {"name": "Gestion des Systèmes d'Information", "icon": "📊", "color": "teal", "tag": "Systèmes d'Info"},
+    "ICT317": {"name": "Développement Web Fullstack", "icon": "💻", "color": "violet", "tag": "Web Dev"},
+    "ENG303": {"name": "English for Professional Communication", "icon": "🇬🇧", "color": "purple", "tag": "Langues"},
+    "FRA303": {"name": "Français & Expression Professionnelle", "icon": "🇫🇷", "color": "pink", "tag": "Langues"},
+    
+    # L2
+    "ICT202": {"name": "Développement Mobile Hybride", "icon": "📱", "color": "emerald", "tag": "Mobile"},
+    "ICT204": {"name": "Systèmes d'Exploitation", "icon": "🖥️", "color": "amber", "tag": "Systèmes"},
+    "ICT206": {"name": "Programmation Orientée Objet", "icon": "☕", "color": "blue", "tag": "Programmation"},
+    "ICT208": {"name": "Architecture des Ordinateurs", "icon": "🔌", "color": "indigo", "tag": "Hardware"},
+    "ICT210": {"name": "Conception de Bases de Données", "icon": "🗄️", "color": "teal", "tag": "Data"},
+    "ICT214": {"name": "Algorithmique & Structures de Données", "icon": "🧠", "color": "cyan", "tag": "Algorithmes"},
+    "ICT216": {"name": "Réseaux Locaux & Protocoles", "icon": "📡", "color": "violet", "tag": "Réseaux"},
+    "ICT218": {"name": "Développement d'Applications Flutter", "icon": "🚀", "color": "rose", "tag": "Flutter / Dart"}
+}
+
 def extract_metadata(text, fallback_title):
     title = fallback_title
     prof = ""
     semester = ""
-    credits = ""
     
     lines = text.splitlines()
     for line in lines:
         line_s = line.strip()
         if line_s.startswith("# ") and title == fallback_title:
             title = line_s[2:].strip()
-            # Clean up title if it contains em-dash
             if "—" in title:
                 parts = title.split("—", 1)
                 title = parts[1].strip() if len(parts) > 1 else title
         elif line_s.startswith(">") and "Professeur" in line_s:
-            # Extract professor if present: > Professeur : MASSOUD | ...
             m = re.search(r"Professeur\s*:\s*([^\|>]+)", line_s)
             if m and m.group(1).strip():
                 prof = m.group(1).strip()
@@ -72,47 +93,31 @@ def parse_courses(level_dir, level_label):
                 if not main_note:
                     main_note = notes[0]
                 
-                # Determine course instructor / title
                 c_title, c_prof, c_sem = extract_metadata(main_note["content"], course_code)
+                meta = COURSE_META.get(course_code, {"name": c_title, "icon": "📖", "color": "indigo", "tag": "Cours"})
                 
+                final_title = meta["name"]
+                if c_title and c_title != course_code and c_title != "Nom du cours":
+                    final_title = c_title
+
                 courses.append({
                     "code": course_code,
-                    "title": c_title if c_title != course_code else (main_note["title"] if main_note["title"] != course_code else course_code),
+                    "title": final_title,
                     "prof": c_prof,
                     "level": level_label,
+                    "icon": meta["icon"],
+                    "color": meta["color"],
+                    "tag": meta["tag"],
                     "notes_count": len(notes),
                     "notes": notes
                 })
 
     return courses
 
-def parse_timetables():
-    timetables = []
-    edt_dir = os.path.join(ROOT_DIR, "Emploi du temps")
-    if os.path.exists(edt_dir):
-        for f in ["EDT-S1.md", "EDT-S2.md"]:
-            fp = os.path.join(edt_dir, f)
-            if os.path.exists(fp):
-                with open(fp, "r", encoding="utf-8") as fo:
-                    content = fo.read()
-                title, _, _ = extract_metadata(content, f[:-3])
-                timetables.append({
-                    "id": f[:-3],
-                    "title": title,
-                    "content": content
-                })
-    return timetables
-
 def build_data():
-    l3_courses = parse_courses("L3", "L3")
-    l2_courses = parse_courses("L2", "L2")
-    timetables = parse_timetables()
-    
     return {
-        "l3": l3_courses,
-        "l2": l2_courses,
-        "timetables": timetables,
-        "built_at": "2026-2027"
+        "l3": parse_courses("L3", "L3"),
+        "l2": parse_courses("L2", "L2")
     }
 
 def generate_html(data):
@@ -123,33 +128,35 @@ def generate_html(data):
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Portail des Cours • ICT Yaoundé I</title>
-  <meta name="description" content="Portail des cours et emploi du temps pour la Licence en Informatique - Université de Yaoundé I">
+  <title>ICT Vault • Université de Yaoundé I</title>
+  <meta name="description" content="Plateforme universitaire moderne de cours et emploi du temps - Filière ICT4D">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #0b0f19;
-      --bg-surface: #111827;
-      --bg-card: #1f2937;
-      --bg-card-hover: #283548;
-      --border: #374151;
+      --bg: #07090e;
+      --bg-surface: #0e121b;
+      --bg-card: #141a27;
+      --bg-card-hover: #1b2334;
+      --border: rgba(255, 255, 255, 0.08);
       --border-focus: #6366f1;
-      --text-main: #f9fafb;
-      --text-muted: #9ca3af;
-      --text-sub: #6b7280;
-      --primary: #4f46e5;
-      --primary-hover: #4338ca;
-      --primary-light: rgba(99, 102, 241, 0.15);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-sub: #64748b;
+      --primary: #6366f1;
+      --primary-gradient: linear-gradient(135deg, #6366f1, #a855f7);
+      --primary-light: rgba(99, 102, 241, 0.12);
       --accent: #10b981;
-      --accent-light: rgba(16, 185, 129, 0.15);
+      --accent-light: rgba(16, 185, 129, 0.12);
       --warning: #f59e0b;
-      --warning-light: rgba(245, 158, 11, 0.15);
       --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-      --font-mono: 'JetBrains Mono', monospace;
+      --font-mono: 'Fira Code', monospace;
+      --radius-xl: 18px;
       --radius: 12px;
       --radius-sm: 8px;
+      --shadow-card: 0 4px 20px -2px rgba(0, 0, 0, 0.5);
+      --shadow-hover: 0 12px 32px -4px rgba(0, 0, 0, 0.6);
     }
 
     html.light {
@@ -163,12 +170,13 @@ def generate_html(data):
       --text-muted: #475569;
       --text-sub: #94a3b8;
       --primary: #4f46e5;
-      --primary-hover: #4338ca;
+      --primary-gradient: linear-gradient(135deg, #4f46e5, #7c3aed);
       --primary-light: rgba(79, 70, 229, 0.08);
       --accent: #059669;
-      --accent-light: rgba(5, 150, 105, 0.1);
+      --accent-light: rgba(5, 150, 105, 0.08);
       --warning: #d97706;
-      --warning-light: rgba(217, 119, 6, 0.1);
+      --shadow-card: 0 2px 10px rgba(0, 0, 0, 0.04);
+      --shadow-hover: 0 10px 25px -3px rgba(0, 0, 0, 0.08);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -180,95 +188,102 @@ def generate_html(data):
       display: flex;
       flex-direction: column;
       line-height: 1.6;
-      -webkit-font-smoothing: antialiased;
+      transition: background 0.25s, color 0.25s;
     }
 
-    /* Navbar */
-    .navbar {
+    /* Modern Glass Header */
+    .header {
       position: sticky;
       top: 0;
       z-index: 50;
-      background: var(--bg-surface);
+      background: rgba(14, 18, 27, 0.85);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
       border-bottom: 1px solid var(--border);
-      backdrop-filter: blur(12px);
     }
-    .navbar-container {
-      max-width: 1280px;
+    html.light .header {
+      background: rgba(255, 255, 255, 0.88);
+    }
+    .header-inner {
+      max-width: 1240px;
       margin: 0 auto;
-      padding: 0.85rem 1.25rem;
+      padding: 0.9rem 1.5rem;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 1rem;
+      gap: 1.25rem;
     }
     .brand {
       display: flex;
       align-items: center;
-      gap: 0.75rem;
+      gap: 0.85rem;
       cursor: pointer;
-      text-decoration: none;
-      color: var(--text-main);
+      user-select: none;
     }
-    .brand-icon {
-      width: 40px;
-      height: 40px;
-      border-radius: var(--radius-sm);
-      background: linear-gradient(135deg, var(--primary), #818cf8);
+    .brand-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: var(--radius);
+      background: var(--primary-gradient);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.25rem;
+      font-size: 1.35rem;
       color: #fff;
-      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+      box-shadow: 0 6px 16px rgba(99, 102, 241, 0.35);
     }
-    .brand-text h1 {
+    .brand-info h1 {
       font-size: 1.05rem;
-      font-weight: 700;
+      font-weight: 800;
       letter-spacing: -0.02em;
     }
-    .brand-text p {
+    .brand-info p {
       font-size: 0.75rem;
       color: var(--text-muted);
+      font-weight: 500;
     }
 
-    .nav-search {
+    /* Search Input */
+    .search-wrapper {
       flex: 1;
-      max-width: 400px;
+      max-width: 420px;
       position: relative;
     }
-    .nav-search input {
+    .search-input {
       width: 100%;
-      padding: 0.6rem 1rem 0.6rem 2.4rem;
+      padding: 0.65rem 1rem 0.65rem 2.6rem;
       background: var(--bg);
       border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
+      border-radius: 9999px;
       color: var(--text-main);
       font-size: 0.875rem;
       outline: none;
-      transition: all 0.2s;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
     }
-    .nav-search input:focus {
-      border-color: var(--border-focus);
-      box-shadow: 0 0 0 3px var(--primary-light);
+    .search-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px var(--primary-light);
     }
     .search-icon {
       position: absolute;
-      left: 0.8rem;
+      left: 1rem;
       top: 50%;
       transform: translateY(-50%);
       color: var(--text-sub);
       pointer-events: none;
+      font-size: 0.95rem;
     }
 
-    .nav-actions {
+    /* Actions */
+    .header-actions {
       display: flex;
       align-items: center;
-      gap: 0.5rem;
+      gap: 0.6rem;
     }
-    .btn-icon {
-      width: 38px;
-      height: 38px;
-      border-radius: var(--radius-sm);
+    .btn-circle {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
       background: var(--bg-card);
       border: 1px solid var(--border);
       color: var(--text-main);
@@ -276,186 +291,168 @@ def generate_html(data):
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      font-size: 1.1rem;
+      font-size: 1.15rem;
       transition: all 0.2s;
     }
-    .btn-icon:hover {
+    .btn-circle:hover {
       background: var(--bg-card-hover);
-      border-color: var(--text-sub);
+      transform: translateY(-1px);
     }
 
     /* Main Container */
-    .main-content {
+    .main-body {
       flex: 1;
-      max-width: 1280px;
+      max-width: 1240px;
       width: 100%;
       margin: 0 auto;
-      padding: 1.5rem 1.25rem 4rem;
+      padding: 2rem 1.5rem 5rem;
     }
 
-    /* Navigation Pills / Tabs */
-    .view-tabs {
-      display: flex;
-      gap: 0.5rem;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 0.75rem;
-      margin-bottom: 1.5rem;
+    /* Segmented Control / Tabs */
+    .nav-tabs {
+      display: inline-flex;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.35rem;
+      gap: 0.35rem;
+      margin-bottom: 2rem;
+      max-width: 100%;
       overflow-x: auto;
     }
-    .tab-pill {
-      display: inline-flex;
+    .nav-tab-btn {
+      display: flex;
       align-items: center;
       gap: 0.5rem;
-      padding: 0.55rem 1.1rem;
+      padding: 0.6rem 1.25rem;
       border-radius: var(--radius-sm);
+      border: none;
       background: transparent;
-      border: 1px solid transparent;
       color: var(--text-muted);
       font-size: 0.875rem;
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
-      transition: all 0.2s;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
     }
-    .tab-pill:hover {
+    .nav-tab-btn:hover {
       color: var(--text-main);
-      background: var(--primary-light);
     }
-    .tab-pill.active {
-      background: var(--primary);
+    .nav-tab-btn.active {
+      background: var(--primary-gradient);
       color: #fff;
-      border-color: var(--primary);
-      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+      box-shadow: 0 4px 14px rgba(99, 102, 241, 0.3);
     }
-    .tab-pill .badge {
-      font-size: 0.7rem;
+    .nav-tab-btn .pill-count {
+      background: rgba(255, 255, 255, 0.2);
       padding: 0.15rem 0.5rem;
       border-radius: 9999px;
-      background: rgba(255, 255, 255, 0.2);
+      font-size: 0.725rem;
     }
 
-    /* Hero / Status Banner */
-    .hero-banner {
-      background: linear-gradient(135deg, rgba(79, 70, 229, 0.12), rgba(16, 185, 129, 0.08));
+    /* Hero Banner */
+    .hero-card {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.14) 0%, rgba(168, 85, 247, 0.08) 50%, rgba(16, 185, 129, 0.05) 100%);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 1.5rem;
-      margin-bottom: 2rem;
+      border-radius: var(--radius-xl);
+      padding: 2rem;
+      margin-bottom: 2.25rem;
+      position: relative;
+      overflow: hidden;
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 1rem;
+      gap: 1.5rem;
     }
-    .hero-title h2 {
-      font-size: 1.5rem;
+    .hero-card::before {
+      content: '';
+      position: absolute;
+      top: -50px;
+      right: -50px;
+      width: 200px;
+      height: 200px;
+      background: radial-gradient(circle, rgba(99, 102, 241, 0.25) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero-left h2 {
+      font-size: 1.85rem;
       font-weight: 800;
-      letter-spacing: -0.02em;
-      margin-bottom: 0.25rem;
+      letter-spacing: -0.03em;
+      margin-bottom: 0.4rem;
+      background: linear-gradient(to right, var(--text-main), var(--text-muted));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
-    .hero-title p {
+    .hero-left p {
       color: var(--text-muted);
-      font-size: 0.9rem;
+      font-size: 0.95rem;
+      max-width: 650px;
     }
-    .hero-stats {
+    .hero-badges {
       display: flex;
-      gap: 1rem;
+      gap: 0.75rem;
     }
-    .stat-chip {
+    .glass-chip {
       background: var(--bg-card);
       border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 0.6rem 1rem;
+      border-radius: var(--radius);
+      padding: 0.75rem 1.25rem;
       text-align: center;
+      box-shadow: var(--shadow-card);
     }
-    .stat-chip .stat-num {
-      font-size: 1.25rem;
-      font-weight: 700;
+    .glass-chip .num {
+      font-size: 1.5rem;
+      font-weight: 800;
       color: var(--primary);
+      line-height: 1.1;
     }
-    .stat-chip .stat-label {
+    .glass-chip .lbl {
       font-size: 0.72rem;
       color: var(--text-muted);
       text-transform: uppercase;
-      letter-spacing: 0.05em;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      margin-top: 0.25rem;
     }
 
     /* Today's Schedule Card */
-    .today-card {
+    .today-section {
       background: var(--bg-surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 1.25rem;
-      margin-bottom: 2rem;
+      border-radius: var(--radius-xl);
+      padding: 1.75rem;
+      margin-bottom: 2.5rem;
+      box-shadow: var(--shadow-card);
     }
-    .today-header {
+    .today-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 1rem;
+      margin-bottom: 1.25rem;
     }
-    .today-header h3 {
-      font-size: 1.1rem;
-      font-weight: 700;
+    .today-top h3 {
+      font-size: 1.15rem;
+      font-weight: 800;
       display: flex;
       align-items: center;
-      gap: 0.5rem;
+      gap: 0.6rem;
     }
-    .today-classes {
+    .room-badge {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-light);
+      padding: 0.3rem 0.75rem;
+      border-radius: 9999px;
+      border: 1px solid rgba(16, 185, 129, 0.25);
+    }
+    .today-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
       gap: 1rem;
     }
-    .class-item {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-left: 4px solid var(--primary);
-      border-radius: var(--radius-sm);
-      padding: 1rem;
-      transition: transform 0.15s, border-color 0.15s;
-      cursor: pointer;
-    }
-    .class-item:hover {
-      transform: translateY(-2px);
-      border-color: var(--primary);
-    }
-    .class-time {
-      display: inline-block;
-      font-size: 0.75rem;
-      font-weight: 600;
-      color: var(--primary);
-      background: var(--primary-light);
-      padding: 0.2rem 0.5rem;
-      border-radius: 4px;
-      margin-bottom: 0.5rem;
-    }
-    .class-code {
-      font-size: 1.1rem;
-      font-weight: 700;
-      margin-bottom: 0.25rem;
-    }
-    .class-info {
-      font-size: 0.8rem;
-      color: var(--text-muted);
-      display: flex;
-      justify-content: space-between;
-    }
-
-    /* Course Grid */
-    .section-title {
-      font-size: 1.25rem;
-      font-weight: 700;
-      margin-bottom: 1rem;
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-    }
-    .course-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-      gap: 1.25rem;
-    }
-    .course-card {
+    .today-item {
       background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: var(--radius);
@@ -463,75 +460,166 @@ def generate_html(data):
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      transition: all 0.2s;
       cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
       position: relative;
-      overflow: hidden;
     }
-    .course-card:hover {
+    .today-item:hover {
       background: var(--bg-card-hover);
-      transform: translateY(-3px);
-      border-color: var(--border-focus);
-      box-shadow: 0 10px 20px -5px rgba(0, 0, 0, 0.3);
+      transform: translateY(-2px);
+      border-color: var(--primary);
+      box-shadow: var(--shadow-hover);
     }
-    .card-top {
-      margin-bottom: 1rem;
+    .today-time-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--primary);
+      background: var(--primary-light);
+      padding: 0.25rem 0.65rem;
+      border-radius: 6px;
+      margin-bottom: 0.75rem;
+      width: fit-content;
     }
-    .card-badges {
+    .today-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin-bottom: 0.4rem;
+    }
+    .today-footer {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 0.75rem;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 0.5rem;
     }
-    .code-badge {
-      font-size: 0.85rem;
+
+    /* Course Grid */
+    .grid-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.25rem;
+    }
+    .grid-header h3 {
+      font-size: 1.25rem;
       font-weight: 800;
-      letter-spacing: 0.05em;
-      color: #fff;
-      background: var(--primary);
-      padding: 0.25rem 0.65rem;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+    .courses-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 1.35rem;
+    }
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: var(--shadow-card);
+      position: relative;
+      overflow: hidden;
+    }
+    .card:hover {
+      background: var(--bg-card-hover);
+      transform: translateY(-4px);
+      border-color: rgba(99, 102, 241, 0.4);
+      box-shadow: var(--shadow-hover);
+    }
+    .card-meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+    .card-icon-code {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .card-emoji {
+      font-size: 1.6rem;
+      line-height: 1;
+    }
+    .card-code {
+      font-family: var(--font-mono);
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-main);
+      background: var(--primary-light);
+      padding: 0.2rem 0.6rem;
       border-radius: 6px;
     }
-    .count-badge {
-      font-size: 0.75rem;
-      color: var(--text-muted);
-      background: var(--bg);
-      border: 1px solid var(--border);
-      padding: 0.2rem 0.55rem;
-      border-radius: 9999px;
-    }
-    .course-title {
-      font-size: 1.1rem;
+    .card-tag {
+      font-size: 0.725rem;
       font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-sub);
+    }
+    .card-title {
+      font-size: 1.15rem;
+      font-weight: 800;
       line-height: 1.4;
       margin-bottom: 0.5rem;
     }
-    .course-prof {
-      font-size: 0.825rem;
+    .card-prof {
+      font-size: 0.85rem;
       color: var(--text-muted);
+      margin-bottom: 1.25rem;
     }
-    .card-footer {
+    .card-bottom {
       border-top: 1px solid var(--border);
       padding-top: 0.85rem;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.825rem;
-      font-weight: 600;
+      font-size: 0.85rem;
+    }
+    .card-notes-count {
+      color: var(--text-muted);
+      font-size: 0.8rem;
+    }
+    .card-btn-open {
       color: var(--primary);
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: gap 0.2s;
+    }
+    .card:hover .card-btn-open {
+      gap: 0.6rem;
     }
 
-    /* Timetable Grid View */
-    .timetable-controls {
+    /* Timetable Modern Page */
+    .timetable-wrap {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 1.75rem;
+      box-shadow: var(--shadow-card);
+    }
+    .filter-pills-row {
       display: flex;
-      gap: 0.75rem;
+      gap: 0.5rem;
       flex-wrap: wrap;
       margin-bottom: 1.5rem;
-      align-items: center;
     }
-    .filter-btn {
-      padding: 0.45rem 0.85rem;
-      border-radius: var(--radius-sm);
+    .pill-btn {
+      padding: 0.5rem 1rem;
+      border-radius: 9999px;
       border: 1px solid var(--border);
       background: var(--bg-card);
       color: var(--text-muted);
@@ -540,400 +628,415 @@ def generate_html(data):
       cursor: pointer;
       transition: all 0.15s;
     }
-    .filter-btn:hover {
+    .pill-btn:hover {
+      background: var(--bg-card-hover);
       color: var(--text-main);
-      background: var(--bg-card-hover);
     }
-    .filter-btn.active {
-      background: var(--accent);
+    .pill-btn.active {
+      background: var(--primary-gradient);
       color: #fff;
-      border-color: var(--accent);
-    }
-    .edt-table-wrap {
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      overflow-x: auto;
-      margin-bottom: 2rem;
-    }
-    .edt-table {
-      width: 100%;
-      border-collapse: collapse;
-      text-align: left;
-      font-size: 0.875rem;
-    }
-    .edt-table th, .edt-table td {
-      padding: 1rem 1.25rem;
-      border-bottom: 1px solid var(--border);
-    }
-    .edt-table th {
-      background: var(--bg-card);
-      font-weight: 700;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      font-size: 0.75rem;
-      letter-spacing: 0.05em;
-    }
-    .edt-table tr:hover td {
-      background: var(--bg-card-hover);
-    }
-    .edt-course-chip {
-      display: inline-block;
-      font-weight: 700;
-      color: var(--primary);
-      background: var(--primary-light);
-      padding: 0.25rem 0.6rem;
-      border-radius: 6px;
-      cursor: pointer;
-      transition: all 0.15s;
-      margin-right: 0.25rem;
-    }
-    .edt-course-chip:hover {
-      background: var(--primary);
-      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
     }
 
-    /* Note Reader View */
-    .reader-view {
-      display: none;
+    .edt-cards-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 1.25rem;
     }
-    .reader-header {
-      background: var(--bg-surface);
+    .edt-card {
+      background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 1.25rem;
-      margin-bottom: 1.5rem;
+      transition: all 0.2s;
+    }
+    .edt-card:hover {
+      border-color: var(--primary);
+      transform: translateY(-2px);
+    }
+    .edt-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.75rem;
+    }
+    .edt-day-badge {
+      font-weight: 800;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .edt-time-badge {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--primary);
+      background: var(--primary-light);
+      padding: 0.2rem 0.55rem;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+    .edt-course-name {
+      font-size: 1.1rem;
+      font-weight: 800;
+      margin-bottom: 0.5rem;
+      cursor: pointer;
+      color: var(--text-main);
+      transition: color 0.15s;
+    }
+    .edt-course-name:hover {
+      color: var(--primary);
+    }
+    .edt-meta-line {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 0.5rem;
+    }
+
+    /* Full Reader View */
+    .reader-page {
+      display: none;
+    }
+    .reader-top-bar {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 1.25rem 1.75rem;
+      margin-bottom: 1.75rem;
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
       gap: 1rem;
+      box-shadow: var(--shadow-card);
     }
-    .reader-title-area {
-      display: flex;
-      align-items: center;
-      gap: 1rem;
-    }
-    .btn-back {
-      padding: 0.5rem 0.9rem;
+    .btn-return {
+      padding: 0.55rem 1.15rem;
       background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
       color: var(--text-main);
-      font-size: 0.85rem;
-      font-weight: 600;
+      font-size: 0.875rem;
+      font-weight: 700;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 0.4rem;
-      transition: all 0.15s;
+      gap: 0.5rem;
+      transition: all 0.2s;
     }
-    .btn-back:hover {
+    .btn-return:hover {
       background: var(--bg-card-hover);
       border-color: var(--text-sub);
     }
-    .reader-course-meta h2 {
-      font-size: 1.35rem;
+    .reader-meta-title h2 {
+      font-size: 1.4rem;
       font-weight: 800;
     }
-    .reader-course-meta p {
-      font-size: 0.8rem;
+    .reader-meta-title p {
+      font-size: 0.825rem;
       color: var(--text-muted);
     }
 
-    .reader-layout {
+    .reader-split {
       display: grid;
-      grid-template-columns: 280px 1fr;
-      gap: 1.5rem;
+      grid-template-columns: 290px 1fr;
+      gap: 2rem;
       align-items: start;
     }
-    @media (max-width: 860px) {
-      .reader-layout {
+    @media (max-width: 900px) {
+      .reader-split {
         grid-template-columns: 1fr;
       }
     }
-    .chapter-sidebar {
+    .reader-sidebar {
       background: var(--bg-surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 1rem;
+      border-radius: var(--radius-xl);
+      padding: 1.25rem;
       position: sticky;
-      top: 5rem;
+      top: 5.5rem;
+      box-shadow: var(--shadow-card);
     }
-    .chapter-sidebar h4 {
-      font-size: 0.8rem;
+    .sidebar-heading {
+      font-size: 0.75rem;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.08em;
       color: var(--text-sub);
-      margin-bottom: 0.75rem;
+      font-weight: 800;
+      margin-bottom: 0.85rem;
       padding-bottom: 0.5rem;
       border-bottom: 1px solid var(--border);
     }
-    .chapter-list {
+    .doc-nav-list {
       list-style: none;
       display: flex;
       flex-direction: column;
       gap: 0.35rem;
     }
-    .chapter-link {
-      padding: 0.55rem 0.75rem;
+    .doc-nav-item {
+      padding: 0.65rem 0.85rem;
       border-radius: var(--radius-sm);
       color: var(--text-muted);
-      font-size: 0.85rem;
-      font-weight: 500;
+      font-size: 0.875rem;
+      font-weight: 600;
       cursor: pointer;
-      display: block;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
       transition: all 0.15s;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
-    .chapter-link:hover {
+    .doc-nav-item:hover {
       background: var(--bg-card-hover);
       color: var(--text-main);
     }
-    .chapter-link.active {
+    .doc-nav-item.active {
       background: var(--primary-light);
       color: var(--primary);
       font-weight: 700;
     }
 
-    .markdown-card {
+    .doc-container {
       background: var(--bg-surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 2rem;
-      font-size: 0.95rem;
-      overflow-x: auto;
+      border-radius: var(--radius-xl);
+      padding: 2.75rem;
+      box-shadow: var(--shadow-card);
+      min-height: 500px;
+    }
+    @media (max-width: 600px) {
+      .doc-container { padding: 1.5rem; }
     }
 
-    /* Markdown Render Styles */
-    .md-content h1 { font-size: 1.85rem; font-weight: 800; margin: 1.5rem 0 1rem; border-bottom: 1px solid var(--border); padding-bottom: 0.5rem; }
-    .md-content h2 { font-size: 1.4rem; font-weight: 700; margin: 1.4rem 0 0.8rem; color: var(--text-main); }
-    .md-content h3 { font-size: 1.15rem; font-weight: 700; margin: 1.2rem 0 0.6rem; color: var(--text-main); }
-    .md-content h4 { font-size: 1rem; font-weight: 600; margin: 1rem 0 0.5rem; }
-    .md-content p { margin-bottom: 1rem; color: var(--text-muted); line-height: 1.7; }
-    .md-content ul, .md-content ol { margin: 0 0 1rem 1.5rem; color: var(--text-muted); }
-    .md-content li { margin-bottom: 0.35rem; }
-    .md-content blockquote {
+    /* Markdown Rich Typography */
+    .prose h1 { font-size: 2.1rem; font-weight: 800; margin: 1.5rem 0 1rem; border-bottom: 1px solid var(--border); padding-bottom: 0.75rem; letter-spacing: -0.03em; }
+    .prose h2 { font-size: 1.5rem; font-weight: 800; margin: 1.75rem 0 0.85rem; letter-spacing: -0.02em; }
+    .prose h3 { font-size: 1.25rem; font-weight: 700; margin: 1.4rem 0 0.65rem; }
+    .prose h4 { font-size: 1.05rem; font-weight: 700; margin: 1.15rem 0 0.5rem; }
+    .prose p { margin-bottom: 1.15rem; color: var(--text-muted); line-height: 1.8; font-size: 1rem; }
+    .prose ul, .prose ol { margin: 0 0 1.25rem 1.5rem; color: var(--text-muted); }
+    .prose li { margin-bottom: 0.4rem; }
+    .prose blockquote {
       border-left: 4px solid var(--primary);
       background: var(--primary-light);
-      padding: 0.75rem 1rem;
-      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-      margin-bottom: 1rem;
+      padding: 1rem 1.25rem;
+      border-radius: 0 var(--radius) var(--radius) 0;
+      margin: 1.25rem 0;
       color: var(--text-main);
       font-style: italic;
     }
-    .md-content pre {
+
+    /* Code Terminal Block */
+    .code-box {
       background: #0d1117;
-      color: #e6edf3;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: var(--radius);
+      margin: 1.5rem 0;
+      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    }
+    .code-header {
+      background: #161b22;
+      padding: 0.5rem 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    .mac-dots {
+      display: flex;
+      gap: 6px;
+    }
+    .mac-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+    .mac-dot.red { background: #ff5f56; }
+    .mac-dot.yellow { background: #ffbd2e; }
+    .mac-dot.green { background: #27c93f; }
+    .code-box pre {
       padding: 1.25rem;
-      border-radius: var(--radius-sm);
       overflow-x: auto;
       font-family: var(--font-mono);
-      font-size: 0.875rem;
-      margin-bottom: 1.25rem;
-      border: 1px solid var(--border);
-      position: relative;
+      font-size: 0.9rem;
+      color: #e6edf3;
+      line-height: 1.6;
     }
-    .md-content code {
-      font-family: var(--font-mono);
-      font-size: 0.85em;
-      background: var(--bg-card);
-      padding: 0.2rem 0.4rem;
+    .copy-pill {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.25rem 0.65rem;
       border-radius: 4px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .copy-pill:hover { background: rgba(255, 255, 255, 0.2); }
+    .prose code {
+      font-family: var(--font-mono);
+      font-size: 0.875em;
+      background: var(--bg-card);
       border: 1px solid var(--border);
+      padding: 0.2rem 0.45rem;
+      border-radius: 4px;
       color: #f43f5e;
     }
-    .md-content pre code {
+    .prose pre code {
       background: transparent;
       padding: 0;
       border: none;
       color: inherit;
     }
-    .md-content table {
+
+    /* Tables */
+    .prose table {
       width: 100%;
       border-collapse: collapse;
-      margin: 1.25rem 0;
-    }
-    .md-content table th, .md-content table td {
+      margin: 1.5rem 0;
+      border-radius: var(--radius);
+      overflow: hidden;
       border: 1px solid var(--border);
-      padding: 0.75rem 1rem;
+    }
+    .prose th, .prose td {
+      padding: 0.9rem 1.15rem;
+      border-bottom: 1px solid var(--border);
       text-align: left;
     }
-    .md-content table th {
+    .prose th {
       background: var(--bg-card);
       font-weight: 700;
+      color: var(--text-main);
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
     }
-    .md-content a.wikilink {
+    .prose a.wikilink {
       color: var(--primary);
+      font-weight: 700;
       text-decoration: underline;
-      text-underline-offset: 3px;
-      font-weight: 600;
+      text-underline-offset: 4px;
       cursor: pointer;
     }
-    .md-content hr {
+    .prose hr {
       border: none;
       border-top: 1px solid var(--border);
-      margin: 1.75rem 0;
+      margin: 2rem 0;
     }
-
-    /* Callouts */
-    .callout {
-      border-left: 4px solid var(--primary);
-      background: var(--primary-light);
-      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-      padding: 0.85rem 1rem;
-      margin: 1rem 0;
-    }
-    .callout-title {
-      font-weight: 700;
-      font-size: 0.9rem;
-      margin-bottom: 0.35rem;
-      display: flex;
-      align-items: center;
-      gap: 0.4rem;
-    }
-    .callout.tip { border-color: var(--accent); background: var(--accent-light); }
-    .callout.warning { border-color: var(--warning); background: var(--warning-light); }
 
     /* Footer */
-    footer {
+    .footer {
       border-top: 1px solid var(--border);
-      padding: 1.5rem;
+      padding: 2rem;
       text-align: center;
       color: var(--text-sub);
-      font-size: 0.8rem;
+      font-size: 0.85rem;
       margin-top: auto;
     }
-
-    /* Copy Button on Pre */
-    .copy-btn {
-      position: absolute;
-      top: 0.5rem;
-      right: 0.5rem;
-      background: rgba(255, 255, 255, 0.1);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      color: #fff;
-      font-size: 0.72rem;
-      padding: 0.25rem 0.6rem;
-      border-radius: 4px;
-      cursor: pointer;
-      opacity: 0;
-      transition: opacity 0.2s;
-    }
-    pre:hover .copy-btn { opacity: 1; }
-    .copy-btn:hover { background: rgba(255, 255, 255, 0.25); }
   </style>
 </head>
 <body>
 
-  <!-- Navbar -->
-  <header class="navbar">
-    <div class="navbar-container">
-      <div class="brand" onclick="app.showHome()">
-        <div class="brand-icon">🎓</div>
-        <div class="brand-text">
-          <h1>ICT Hub Yaoundé I</h1>
-          <p>Licence Informatique • 2026-2027</p>
+  <!-- Top Glass Header -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="brand" onclick="app.setView('l3')">
+        <div class="brand-badge">⚡</div>
+        <div class="brand-info">
+          <h1>ICT Vault • UY1</h1>
+          <p>Licence 3 Informatique • 2026-2027</p>
         </div>
       </div>
 
-      <div class="nav-search">
+      <div class="search-wrapper">
         <span class="search-icon">🔍</span>
-        <input type="text" id="globalSearch" placeholder="Rechercher un cours, chapitre, matière..." oninput="app.search(this.value)">
+        <input type="text" class="search-input" id="globalSearch" placeholder="Rechercher cours, notions, chapitres..." oninput="app.search(this.value)">
       </div>
 
-      <div class="nav-actions">
-        <button class="btn-icon" id="themeToggle" onclick="app.toggleTheme()" title="Basculer thème sombre / clair">🌓</button>
+      <div class="header-actions">
+        <button class="btn-circle" onclick="app.toggleTheme()" title="Mode Sombre / Clair">🌓</button>
       </div>
     </div>
   </header>
 
-  <!-- Main Content Area -->
-  <main class="main-content">
+  <!-- Main Body -->
+  <main class="main-body">
 
-    <!-- View Navigation Tabs -->
-    <div class="view-tabs" id="tabBar">
-      <button class="tab-pill active" onclick="app.setView('l3')">
-        📚 Licence 3 (L3) <span class="badge" id="badgeL3">0</span>
+    <!-- Navigation Tabs -->
+    <div class="nav-tabs">
+      <button class="nav-tab-btn active" id="tabL3" onclick="app.setView('l3')">
+        📚 Licence 3 (L3) <span class="pill-count" id="badgeL3">10</span>
       </button>
-      <button class="tab-pill" onclick="app.setView('edt')">
-        📅 Emploi du Temps <span class="badge">S107</span>
+      <button class="nav-tab-btn" id="tabEdt" onclick="app.setView('edt')">
+        📅 Emploi du Temps <span class="pill-count">S107</span>
       </button>
-      <button class="tab-pill" onclick="app.setView('l2')">
-        🗄️ Archives L2 <span class="badge" id="badgeL2">0</span>
+      <button class="nav-tab-btn" id="tabL2" onclick="app.setView('l2')">
+        🗄️ Archives L2 <span class="pill-count" id="badgeL2">8</span>
       </button>
     </div>
 
-    <!-- Container for Views -->
-    <div id="viewContainer">
-      <!-- Injected by JavaScript -->
-    </div>
+    <!-- Dynamic Container for Active Tab -->
+    <div id="viewContainer"></div>
 
-    <!-- Reader View -->
-    <div id="readerView" class="reader-view">
-      <div class="reader-header">
-        <div class="reader-title-area">
-          <button class="btn-back" onclick="app.closeReader()">← Retour aux cours</button>
-          <div class="reader-course-meta">
-            <h2 id="readerCourseTitle">Code</h2>
-            <p id="readerCourseSub">Enseignant</p>
-          </div>
+    <!-- Document Reader View -->
+    <section id="readerView" class="reader-page">
+      <div class="reader-top-bar">
+        <button class="btn-return" onclick="app.closeReader()">← Retour aux cours</button>
+        <div class="reader-meta-title">
+          <h2 id="readerTitle">Code</h2>
+          <p id="readerSub">Niveau • Enseignant</p>
         </div>
       </div>
 
-      <div class="reader-layout">
-        <aside class="chapter-sidebar">
-          <h4>Notes & Chapitres</h4>
-          <ul class="chapter-list" id="chapterList"></ul>
+      <div class="reader-split">
+        <aside class="reader-sidebar">
+          <div class="sidebar-heading">Chapitres & Fiches</div>
+          <ul class="doc-nav-list" id="docList"></ul>
         </aside>
 
-        <article class="markdown-card">
-          <div id="mdOutput" class="md-content"></div>
+        <article class="doc-container">
+          <div id="docMarkdown" class="prose"></div>
         </article>
       </div>
-    </div>
+    </section>
 
   </main>
 
-  <footer>
-    <p>🎓 Plateforme de révision • Filière ICT4D • Département d'Informatique • Université de Yaoundé I</p>
+  <footer class="footer">
+    <p>🎓 Espace de travail universitaire • Filière ICT4D • Département d'Informatique • Université de Yaoundé I</p>
   </footer>
 
   <script>
     const DATA = """ + data_json + """;
 
-    // Lightweight markdown parser with Obsidian support
+    // Clean Markdown Renderer
     function renderMarkdown(md) {
       if (!md) return "";
       let html = md;
 
-      // Escape raw HTML tags for safety
+      // Escape raw HTML
       html = html.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
-      // Obsidian Callouts: > [!NOTE], > [!TIP], > [!WARNING], etc.
-      html = html.replace(/^&gt;\\s*\\[!(NOTE|INFO|TIP|WARNING|IMPORTANT|CAUTION)\\]\\s*(.*)$/gim, (match, type, title) => {
-        const cls = type.toLowerCase() === 'tip' ? 'tip' : (type.toLowerCase() === 'warning' || type.toLowerCase() === 'caution' ? 'warning' : 'note');
-        const icon = cls === 'tip' ? '💡' : (cls === 'warning' ? '⚠️' : 'ℹ️');
-        return `<div class="callout ${cls}"><div class="callout-title">${icon} ${title || type}</div>`;
+      // Obsidian Callouts
+      html = html.replace(/^&gt;\\s*\\[!(NOTE|INFO|TIP|WARNING|IMPORTANT|CAUTION)\\]\\s*(.*)$/gim, (m, type, t) => {
+        return `<blockquote style="border-left-color: #6366f1;"><strong>💡 ${t || type}</strong><br>`;
       });
 
       // Regular blockquotes
       html = html.replace(/^&gt;\\s*(.*)$/gim, '<blockquote>$1</blockquote>');
 
-      // Close callouts if opened
-      html = html.replace(/<div class="callout ([^"]+)">([\\s\\S]*?)(?=(<div class="callout|<h[1-6]|<hr|$))/gi, (m) => m + '</div>');
-
-      // Fenced code blocks ```lang ... ```
-      html = html.replace(/```([a-z0-9_-]*)\\n([\\s\\S]*?)```/gim, (match, lang, code) => {
-        return `<pre><button class="copy-btn" onclick="app.copyCode(this)">Copier</button><code>${code.trim()}</code></pre>`;
+      // Fenced code blocks with macOS header
+      html = html.replace(/```([a-z0-9_-]*)\\n([\\s\\S]*?)```/gim, (m, lang, code) => {
+        return `<div class="code-box"><div class="code-header"><div class="mac-dots"><div class="mac-dot red"></div><div class="mac-dot yellow"></div><div class="mac-dot green"></div></div><button class="copy-pill" onclick="app.copyCode(this)">Copier</button></div><pre><code>${code.trim()}</code></pre></div>`;
       });
 
       // Inline code
       html = html.replace(/`([^`]+)`/g, '<code>$1</code>');
 
-      // Headers (# H1 to ###### H6)
+      // Headings
       html = html.replace(/^###### (.*$)/gim, '<h6>$1</h6>');
       html = html.replace(/^##### (.*$)/gim, '<h5>$1</h5>');
       html = html.replace(/^#### (.*$)/gim, '<h4>$1</h4>');
@@ -948,26 +1051,25 @@ def generate_html(data):
       html = html.replace(/\\*\\*([^\\*]+)\\*\\*/g, '<strong>$1</strong>');
       html = html.replace(/\\*([^\\*]+)\\*/g, '<em>$1</em>');
 
-      // Wikilinks: [[Target|Label]] or [[Target]]
-      html = html.replace(/\\[\\[([^\\]\\|]+)\\|([^\\]]+)\\]\\]/g, (match, target, label) => {
+      // Wikilinks
+      html = html.replace(/\\[\\[([^\\]\\|]+)\\|([^\\]]+)\\]\\]/g, (m, target, label) => {
         return `<a class="wikilink" onclick="app.openWikilink('${target.trim()}')">${label.trim()}</a>`;
       });
-      html = html.replace(/\\[\\[([^\\]]+)\\]\\]/g, (match, target) => {
+      html = html.replace(/\\[\\[([^\\]]+)\\]\\]/g, (m, target) => {
         return `<a class="wikilink" onclick="app.openWikilink('${target.trim()}')">${target.trim()}</a>`;
       });
 
-      // Markdown Tables
-      html = html.replace(/^\\|(.+)\\|\\s*\\n\\|([\\s\\-:|]+)\\|\\s*\\n((\\|.*\\|\\s*\\n?)*)/gim, (match, header, divider, rows) => {
-        const headers = header.split('|').filter(c => c.trim().length > 0).map(c => `<th>${c.trim()}</th>`).join('');
-        const rowLines = rows.trim().split('\\n');
-        const bodyRows = rowLines.map(r => {
-          const cells = r.split('|').filter(c => c.trim().length > 0).map(c => `<td>${c.trim()}</td>`).join('');
-          return `<tr>${cells}</tr>`;
+      // Tables
+      html = html.replace(/^\\|(.+)\\|\\s*\\n\\|([\\s\\-:|]+)\\|\\s*\\n((\\|.*\\|\\s*\\n?)*)/gim, (m, header, div, rows) => {
+        const ths = header.split('|').filter(c => c.trim()).map(c => `<th>${c.trim()}</th>`).join('');
+        const trs = rows.trim().split('\\n').map(r => {
+          const tds = r.split('|').filter(c => c.trim()).map(c => `<td>${c.trim()}</td>`).join('');
+          return `<tr>${tds}</tr>`;
         }).join('');
-        return `<table><thead><tr>${headers}</tr></thead><tbody>${bodyRows}</tbody></table>`;
+        return `<table><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table>`;
       });
 
-      // Unordered lists
+      // Lists
       html = html.replace(/^\\s*-\\s+(.*)$/gim, '<li>$1</li>');
       html = html.replace(/(<li>.*<\\/li>)/gim, '<ul>$1</ul>');
       html = html.replace(/<\\/ul>\\s*<ul>/gim, '');
@@ -976,7 +1078,7 @@ def generate_html(data):
       html = html.split('\\n\\n').map(p => {
         p = p.trim();
         if (!p) return '';
-        if (p.startsWith('<h') || p.startsWith('<pre') || p.startsWith('<blockquote') || p.startsWith('<table') || p.startsWith('<ul') || p.startsWith('<div class="callout')) {
+        if (p.startsWith('<h') || p.startsWith('<div') || p.startsWith('<blockquote') || p.startsWith('<table') || p.startsWith('<ul')) {
           return p;
         }
         return `<p>${p.replace(/\\n/g, '<br>')}</p>`;
@@ -989,9 +1091,10 @@ def generate_html(data):
       constructor() {
         this.currentView = 'l3';
         this.activeCourse = null;
-        this.activeNoteIndex = 0;
-        this.edtFilter = { day: 'Tous', group: 'Tous' };
+        this.activeNoteIdx = 0;
         this.searchQuery = '';
+        this.edtDay = 'Tous';
+        this.edtGroup = 'Tous';
         this.init();
       }
 
@@ -1003,23 +1106,16 @@ def generate_html(data):
 
       toggleTheme() {
         document.documentElement.classList.toggle('light');
-        const isLight = document.documentElement.classList.contains('light');
-        localStorage.setItem('theme', isLight ? 'light' : 'dark');
+        localStorage.setItem('theme', document.documentElement.classList.contains('light') ? 'light' : 'dark');
       }
 
       setView(view) {
         this.currentView = view;
         this.closeReader();
-        const tabs = document.querySelectorAll('.tab-pill');
-        tabs.forEach(t => t.classList.remove('active'));
-        if (view === 'l3') tabs[0].classList.add('active');
-        if (view === 'edt') tabs[1].classList.add('active');
-        if (view === 'l2') tabs[2].classList.add('active');
+        document.getElementById('tabL3').classList.toggle('active', view === 'l3');
+        document.getElementById('tabEdt').classList.toggle('active', view === 'edt');
+        document.getElementById('tabL2').classList.toggle('active', view === 'l2');
         this.render();
-      }
-
-      showHome() {
-        this.setView('l3');
       }
 
       render() {
@@ -1028,270 +1124,237 @@ def generate_html(data):
         container.style.display = 'block';
 
         if (this.currentView === 'l3') {
-          container.innerHTML = this.renderCourseView(DATA.l3, 'Licence 3 (Semestre 1)', true);
+          container.innerHTML = this.renderCoursesView(DATA.l3, 'Licence 3 (Semestre 1)', true);
         } else if (this.currentView === 'l2') {
-          container.innerHTML = this.renderCourseView(DATA.l2, 'Archives Licence 2 (L2)', false);
+          container.innerHTML = this.renderCoursesView(DATA.l2, 'Archives Licence 2 (L2)', false);
         } else if (this.currentView === 'edt') {
           container.innerHTML = this.renderTimetableView();
         }
       }
 
-      renderCourseView(courses, title, isL3) {
+      renderCoursesView(courses, title, isL3) {
         let filtered = courses;
         if (this.searchQuery) {
           const q = this.searchQuery.toLowerCase();
           filtered = courses.filter(c => c.code.toLowerCase().includes(q) || c.title.toLowerCase().includes(q) || (c.prof && c.prof.toLowerCase().includes(q)));
         }
 
-        let todayHtml = '';
-        if (isL3) {
-          todayHtml = this.renderTodayWidget();
-        }
+        let todayHtml = isL3 ? this.renderTodayBanner() : '';
 
         const cards = filtered.map(c => `
-          <div class="course-card" onclick="app.openCourse('${c.code}', '${c.level}')">
-            <div class="card-top">
-              <div class="card-badges">
-                <span class="code-badge">${c.code}</span>
-                <span class="count-badge">📄 ${c.notes_count} note${c.notes_count > 1 ? 's' : ''}</span>
+          <div class="card" onclick="app.openCourse('${c.code}', '${c.level}')">
+            <div>
+              <div class="card-meta-row">
+                <div class="card-icon-code">
+                  <span class="card-emoji">${c.icon}</span>
+                  <span class="card-code">${c.code}</span>
+                </div>
+                <span class="card-tag">${c.tag}</span>
               </div>
-              <h3 class="course-title">${c.title}</h3>
-              ${c.prof ? `<p class="course-prof">👨‍🏫 Prof. ${c.prof}</p>` : ''}
+              <h4 class="card-title">${c.title}</h4>
+              <p class="card-prof">👨‍🏫 ${c.prof ? 'Prof. ' + c.prof : 'Enseignant UY1'}</p>
             </div>
-            <div class="card-footer">
-              <span>Consulter le cours</span>
-              <span>→</span>
+            <div class="card-bottom">
+              <span class="card-notes-count">📄 ${c.notes_count} note${c.notes_count > 1 ? 's' : ''}</span>
+              <span class="card-btn-open">Consulter <span>→</span></span>
             </div>
           </div>
         `).join('');
 
         return `
-          <div class="hero-banner">
-            <div class="hero-title">
+          <div class="hero-card">
+            <div class="hero-left">
               <h2>${title}</h2>
-              <p>${isL3 ? 'Année académique 2026-2027 • Département d\'Informatique' : 'Notes archivées de la 2ème année'}</p>
+              <p>${isL3 ? 'Espace officiel de cours pour le premier semestre • Salle S107 • Université de Yaoundé I' : 'Consultez les notes et ressources de votre deuxième année'}</p>
             </div>
-            <div class="hero-stats">
-              <div class="stat-chip">
-                <div class="stat-num">${filtered.length}</div>
-                <div class="stat-label">Matières</div>
+            <div class="hero-badges">
+              <div class="glass-chip">
+                <div class="num">${filtered.length}</div>
+                <div class="lbl">Matières</div>
               </div>
             </div>
           </div>
 
           ${todayHtml}
 
-          <h3 class="section-title">📚 Toutes les matières</h3>
-          <div class="course-grid">
+          <div class="grid-header">
+            <h3>📚 Liste des Unités d'Enseignement</h3>
+          </div>
+          <div class="courses-grid">
             ${cards || '<p style="color:var(--text-muted); grid-column:1/-1;">Aucun cours trouvé pour cette recherche.</p>'}
           </div>
         `;
       }
 
-      renderTodayWidget() {
+      renderTodayBanner() {
         const days = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
         const today = days[new Date().getDay()];
-        
-        // Schedule data for L3
+
         const schedule = {
           'Lundi': [
-            { time: '08h00 – 11h00', code: 'ENG303 / FRA303', group: 'G1', room: 'S107' },
-            { time: '12h00 – 15h00', code: 'ICT307', group: 'G1', room: 'S107' },
-            { time: '15h00 – 18h00', code: 'ICT305', group: 'G2', room: 'S107' }
+            { time: '08h00 – 11h00', code: 'ENG303 / FRA303', group: 'G1' },
+            { time: '12h00 – 15h00', code: 'ICT307', group: 'G1' },
+            { time: '15h00 – 18h00', code: 'ICT305', group: 'G2' }
           ],
           'Mardi': [
-            { time: '08h00 – 11h00', code: 'ICT313 / ICT315', group: 'G2', room: 'S107' },
-            { time: '12h00 – 15h00', code: 'ICT301', group: 'G1', room: 'S107' },
-            { time: '15h00 – 18h00', code: 'ICT317', group: 'G1', room: 'S107' }
+            { time: '08h00 – 11h00', code: 'ICT313 / ICT315', group: 'G2' },
+            { time: '12h00 – 15h00', code: 'ICT301', group: 'G1' },
+            { time: '15h00 – 18h00', code: 'ICT317', group: 'G1' }
           ],
           'Mercredi': [
-            { time: '08h00 – 11h00', code: 'ICT317', group: 'G2', room: 'S107' },
-            { time: '12h00 – 15h00', code: 'ICT303', group: 'G2', room: 'S107' },
-            { time: '15h00 – 18h00', code: 'ICT303', group: 'G1', room: 'S107' }
+            { time: '08h00 – 11h00', code: 'ICT317', group: 'G2' },
+            { time: '12h00 – 15h00', code: 'ICT303', group: 'G2' },
+            { time: '15h00 – 18h00', code: 'ICT303', group: 'G1' }
           ],
           'Jeudi': [
-            { time: '08h00 – 11h00', code: 'ICT300', group: 'G1', room: 'S107' },
-            { time: '12h00 – 15h00', code: 'ICT307', group: 'G2', room: 'S107' },
-            { time: '15h00 – 18h00', code: 'ENG303 / FRA303', group: 'G2', room: 'S107' }
+            { time: '08h00 – 11h00', code: 'ICT300', group: 'G1' },
+            { time: '12h00 – 15h00', code: 'ICT307', group: 'G2' },
+            { time: '15h00 – 18h00', code: 'ENG303 / FRA303', group: 'G2' }
           ],
           'Vendredi': [
-            { time: '08h00 – 11h00', code: 'ICT305', group: 'G1', room: 'S107' },
-            { time: '12h00 – 15h00', code: 'ICT313 / ICT315', group: 'G1', room: 'S107' },
-            { time: '15h00 – 18h00', code: 'ICT300', group: 'G2', room: 'S107' }
+            { time: '08h00 – 11h00', code: 'ICT305', group: 'G1' },
+            { time: '12h00 – 15h00', code: 'ICT313 / ICT315', group: 'G1' },
+            { time: '15h00 – 18h00', code: 'ICT300', group: 'G2' }
           ],
           'Samedi': [
-            { time: '08h00 – 11h00', code: 'ICT301', group: 'G2', room: 'S107' },
-            { time: '12h00 – 15h00', code: 'ICT300', group: 'G3', room: 'S107' },
-            { time: '15h00 – 18h00', code: 'ICT300', group: 'G4', room: 'S107' }
+            { time: '08h00 – 11h00', code: 'ICT301', group: 'G2' },
+            { time: '12h00 – 15h00', code: 'ICT300', group: 'G3' },
+            { time: '15h00 – 18h00', code: 'ICT300', group: 'G4' }
           ]
         };
 
-        const todayCourses = schedule[today] || [];
-        const items = todayCourses.map(item => `
-          <div class="class-item" onclick="app.openWikilink('${item.code.split('/')[0].trim()}')">
-            <span class="class-time">⏰ ${item.time}</span>
-            <div class="class-code">${item.code}</div>
-            <div class="class-info">
-              <span>Groupe: <strong>${item.group}</strong></span>
-              <span>Salle: <strong>${item.room}</strong></span>
+        const todayList = schedule[today] || [];
+        const items = todayList.map(item => `
+          <div class="today-item" onclick="app.openWikilink('${item.code.split('/')[0].trim()}')">
+            <span class="today-time-badge">⏰ ${item.time}</span>
+            <div class="today-title">${item.code}</div>
+            <div class="today-footer">
+              <span>Groupe : <strong>${item.group}</strong></span>
+              <span style="color:var(--primary); font-weight:700;">Accéder →</span>
             </div>
           </div>
         `).join('');
 
         return `
-          <div class="today-card">
-            <div class="today-header">
-              <h3>📅 Planning d'Aujourd'hui (${today})</h3>
-              <span style="font-size:0.8rem; color:var(--text-muted);">Salle S107</span>
+          <div class="today-section">
+            <div class="today-top">
+              <h3>⚡ Planning d'Aujourd'hui (${today})</h3>
+              <span class="room-badge">📍 Salle S107</span>
             </div>
-            ${items ? `<div class="today-classes">${items}</div>` : '<p style="color:var(--text-muted); font-size:0.9rem;">Pas de cours prévu aujourd\'hui. Bonnes révisions !</p>'}
+            ${items ? `<div class="today-grid">${items}</div>` : '<p style="color:var(--text-muted);">Aucun cours prévu aujourd\'hui. Bonnes révisions !</p>'}
           </div>
         `;
       }
 
       renderTimetableView() {
-        const scheduleData = [
-          { time: '8h00 – 11h00', day: 'Lundi', code: 'ENG303 / FRA303', group: 'G1', room: 'S107' },
+        const schedule = [
+          { time: '08h00 – 11h00', day: 'Lundi', code: 'ENG303 / FRA303', group: 'G1', room: 'S107' },
           { time: '12h00 – 15h00', day: 'Lundi', code: 'ICT307', group: 'G1', room: 'S107' },
           { time: '15h00 – 18h00', day: 'Lundi', code: 'ICT305', group: 'G2', room: 'S107' },
 
-          { time: '8h00 – 11h00', day: 'Mardi', code: 'ICT313 / ICT315', group: 'G2', room: 'S107' },
+          { time: '08h00 – 11h00', day: 'Mardi', code: 'ICT313 / ICT315', group: 'G2', room: 'S107' },
           { time: '12h00 – 15h00', day: 'Mardi', code: 'ICT301', group: 'G1', room: 'S107' },
           { time: '15h00 – 18h00', day: 'Mardi', code: 'ICT317', group: 'G1', room: 'S107' },
 
-          { time: '8h00 – 11h00', day: 'Mercredi', code: 'ICT317', group: 'G2', room: 'S107' },
+          { time: '08h00 – 11h00', day: 'Mercredi', code: 'ICT317', group: 'G2', room: 'S107' },
           { time: '12h00 – 15h00', day: 'Mercredi', code: 'ICT303', group: 'G2', room: 'S107' },
           { time: '15h00 – 18h00', day: 'Mercredi', code: 'ICT303', group: 'G1', room: 'S107' },
 
-          { time: '8h00 – 11h00', day: 'Jeudi', code: 'ICT300', group: 'G1', room: 'S107' },
+          { time: '08h00 – 11h00', day: 'Jeudi', code: 'ICT300', group: 'G1', room: 'S107' },
           { time: '12h00 – 15h00', day: 'Jeudi', code: 'ICT307', group: 'G2', room: 'S107' },
           { time: '15h00 – 18h00', day: 'Jeudi', code: 'ENG303 / FRA303', group: 'G2', room: 'S107' },
 
-          { time: '8h00 – 11h00', day: 'Vendredi', code: 'ICT305', group: 'G1', room: 'S107' },
+          { time: '08h00 – 11h00', day: 'Vendredi', code: 'ICT305', group: 'G1', room: 'S107' },
           { time: '12h00 – 15h00', day: 'Vendredi', code: 'ICT313 / ICT315', group: 'G1', room: 'S107' },
           { time: '15h00 – 18h00', day: 'Vendredi', code: 'ICT300', group: 'G2', room: 'S107' },
 
-          { time: '8h00 – 11h00', day: 'Samedi', code: 'ICT301', group: 'G2', room: 'S107' },
+          { time: '08h00 – 11h00', day: 'Samedi', code: 'ICT301', group: 'G2', room: 'S107' },
           { time: '12h00 – 15h00', day: 'Samedi', code: 'ICT300', group: 'G3', room: 'S107' },
           { time: '15h00 – 18h00', day: 'Samedi', code: 'ICT300', group: 'G4', room: 'S107' }
         ];
 
-        let filtered = scheduleData;
-        if (this.edtFilter.day !== 'Tous') {
-          filtered = filtered.filter(s => s.day === this.edtFilter.day);
-        }
-        if (this.edtFilter.group !== 'Tous') {
-          filtered = filtered.filter(s => s.group === this.edtFilter.group);
-        }
+        let filtered = schedule;
+        if (this.edtDay !== 'Tous') filtered = filtered.filter(s => s.day === this.edtDay);
+        if (this.edtGroup !== 'Tous') filtered = filtered.filter(s => s.group === this.edtGroup);
 
         const days = ['Tous', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
         const dayPills = days.map(d => `
-          <button class="filter-btn ${this.edtFilter.day === d ? 'active' : ''}" onclick="app.setDayFilter('${d}')">${d}</button>
+          <button class="pill-btn ${this.edtDay === d ? 'active' : ''}" onclick="app.setEdtDay('${d}')">${d}</button>
         `).join('');
 
         const groups = ['Tous', 'G1', 'G2', 'G3', 'G4'];
         const groupPills = groups.map(g => `
-          <button class="filter-btn ${this.edtFilter.group === g ? 'active' : ''}" onclick="app.setGroupFilter('${g}')">${g}</button>
+          <button class="pill-btn ${this.edtGroup === g ? 'active' : ''}" onclick="app.setEdtGroup('${g}')">${g}</button>
         `).join('');
 
-        const rows = filtered.map(item => `
-          <tr>
-            <td><strong>${item.day}</strong></td>
-            <td><span style="font-family:var(--font-mono); font-weight:600; color:var(--text-muted);">${item.time}</span></td>
-            <td>
-              ${item.code.split('/').map(c => `<span class="edt-course-chip" onclick="app.openWikilink('${c.trim()}')">${c.trim()}</span>`).join(' / ')}
-            </td>
-            <td><span style="font-weight:700;">${item.group}</span></td>
-            <td><span style="color:var(--accent); font-weight:600;">${item.room}</span></td>
-          </tr>
+        const cards = filtered.map(item => `
+          <div class="edt-card">
+            <div class="edt-card-top">
+              <span class="edt-day-badge">${item.day}</span>
+              <span class="edt-time-badge">${item.time}</span>
+            </div>
+            <div class="edt-course-name" onclick="app.openWikilink('${item.code.split('/')[0].trim()}')">
+              ${item.code}
+            </div>
+            <div class="edt-meta-line">
+              <span>Groupe : <strong>${item.group}</strong></span>
+              <span style="color:var(--accent); font-weight:700;">📍 ${item.room}</span>
+            </div>
+          </div>
         `).join('');
 
         return `
-          <div class="hero-banner">
-            <div class="hero-title">
-              <h2>📅 Emploi du Temps Semestre 1 (L3)</h2>
-              <p>Filière ICT4D • Salle S107 • Année Académique 2026-2027</p>
+          <div class="hero-card">
+            <div class="hero-left">
+              <h2>📅 Emploi du Temps Semestre 1</h2>
+              <p>Filière ICT4D-ICTL3 • Salle S107 • Année 2026-2027</p>
             </div>
           </div>
 
-          <div class="timetable-controls">
-            <span style="font-size:0.85rem; font-weight:700; color:var(--text-sub);">Jour :</span>
-            ${dayPills}
-          </div>
+          <div class="timetable-wrap">
+            <div style="font-size:0.85rem; font-weight:700; color:var(--text-sub); margin-bottom:0.5rem;">Filtrer par jour :</div>
+            <div class="filter-pills-row">${dayPills}</div>
 
-          <div class="timetable-controls">
-            <span style="font-size:0.85rem; font-weight:700; color:var(--text-sub);">Groupe :</span>
-            ${groupPills}
-          </div>
+            <div style="font-size:0.85rem; font-weight:700; color:var(--text-sub); margin-bottom:0.5rem;">Filtrer par groupe :</div>
+            <div class="filter-pills-row">${groupPills}</div>
 
-          <div class="edt-table-wrap">
-            <table class="edt-table">
-              <thead>
-                <tr>
-                  <th>Jour</th>
-                  <th>Horaire</th>
-                  <th>Cours</th>
-                  <th>Groupe</th>
-                  <th>Salle</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${rows || '<tr><td colspan="5" style="text-align:center; color:var(--text-muted);">Aucun cours pour ce filtre.</td></tr>'}
-              </tbody>
-            </table>
+            <div class="edt-cards-list">
+              ${cards || '<p style="color:var(--text-muted); grid-column:1/-1;">Aucun cours correspondant à ce filtre.</p>'}
+            </div>
           </div>
         `;
       }
 
-      setDayFilter(day) {
-        this.edtFilter.day = day;
-        this.render();
-      }
-
-      setGroupFilter(group) {
-        this.edtFilter.group = group;
-        this.render();
-      }
+      setEdtDay(day) { this.edtDay = day; this.render(); }
+      setEdtGroup(g) { this.edtGroup = g; this.render(); }
 
       openCourse(code, level) {
         const pool = level === 'L3' ? DATA.l3 : DATA.l2;
-        const course = pool.find(c => c.code === code);
-        if (!course) return;
-
-        this.activeCourse = course;
-        this.activeNoteIndex = 0;
+        const c = pool.find(item => item.code === code);
+        if (!c) return;
+        this.activeCourse = c;
+        this.activeNoteIdx = 0;
         this.showReader();
       }
 
       openWikilink(target) {
         target = target.trim();
-        // Check L3
         let found = DATA.l3.find(c => c.code === target);
-        let level = 'L3';
+        let lvl = 'L3';
         if (!found) {
           found = DATA.l2.find(c => c.code === target);
-          level = 'L2';
+          lvl = 'L2';
         }
         if (found) {
-          this.openCourse(found.code, level);
+          this.openCourse(found.code, lvl);
           return;
         }
 
-        // Check inside current course notes
-        if (this.activeCourse) {
-          const noteIdx = this.activeCourse.notes.findIndex(n => n.slug === target || n.filename === target + '.md');
-          if (noteIdx !== -1) {
-            this.selectNote(noteIdx);
-            return;
-          }
-        }
-
-        // Global search note
         for (const c of [...DATA.l3, ...DATA.l2]) {
-          const nIdx = c.notes.findIndex(n => n.slug === target || n.filename === target + '.md');
-          if (nIdx !== -1) {
+          const idx = c.notes.findIndex(n => n.slug === target || n.filename === target + '.md');
+          if (idx !== -1) {
             this.activeCourse = c;
-            this.activeNoteIndex = nIdx;
+            this.activeNoteIdx = idx;
             this.showReader();
             return;
           }
@@ -1304,33 +1367,31 @@ def generate_html(data):
         reader.style.display = 'block';
 
         const c = this.activeCourse;
-        document.getElementById('readerCourseTitle').innerText = `${c.code} — ${c.title}`;
-        document.getElementById('readerCourseSub').innerText = `${c.level} • ${c.prof ? 'Prof. ' + c.prof + ' • ' : ''}${c.notes.length} note(s)`;
+        document.getElementById('readerTitle').innerText = `${c.icon} ${c.code} — ${c.title}`;
+        document.getElementById('readerSub').innerText = `${c.level} • ${c.prof ? 'Prof. ' + c.prof + ' • ' : ''}${c.notes.length} note(s)`;
 
-        // Chapters list
-        const list = document.getElementById('chapterList');
+        const list = document.getElementById('docList');
         list.innerHTML = c.notes.map((n, idx) => `
-          <li class="chapter-link ${idx === this.activeNoteIndex ? 'active' : ''}" onclick="app.selectNote(${idx})">
+          <li class="doc-nav-item ${idx === this.activeNoteIdx ? 'active' : ''}" onclick="app.selectNote(${idx})">
             📄 ${n.slug}
           </li>
         `).join('');
 
-        this.renderNoteContent();
+        this.renderDoc();
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
 
       selectNote(idx) {
-        this.activeNoteIndex = idx;
-        const links = document.querySelectorAll('.chapter-link');
-        links.forEach((l, i) => l.classList.toggle('active', i === idx));
-        this.renderNoteContent();
+        this.activeNoteIdx = idx;
+        const items = document.querySelectorAll('.doc-nav-item');
+        items.forEach((it, i) => it.classList.toggle('active', i === idx));
+        this.renderDoc();
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
 
-      renderNoteContent() {
-        const note = this.activeCourse.notes[this.activeNoteIndex];
-        const out = document.getElementById('mdOutput');
-        out.innerHTML = renderMarkdown(note.content);
+      renderDoc() {
+        const note = this.activeCourse.notes[this.activeNoteIdx];
+        document.getElementById('docMarkdown').innerHTML = renderMarkdown(note.content);
       }
 
       closeReader() {
@@ -1348,10 +1409,9 @@ def generate_html(data):
       }
 
       copyCode(btn) {
-        const pre = btn.parentElement;
-        const code = pre.querySelector('code');
+        const pre = btn.closest('.code-box').querySelector('code');
         if (code) {
-          navigator.clipboard.writeText(code.innerText).then(() => {
+          navigator.clipboard.writeText(pre.innerText).then(() => {
             btn.innerText = 'Copié !';
             setTimeout(() => btn.innerText = 'Copier', 2000);
           });
@@ -1360,8 +1420,6 @@ def generate_html(data):
     }
 
     const app = new App();
-
-    // Check saved theme
     if (localStorage.getItem('theme') === 'light') {
       document.documentElement.classList.add('light');
     }

@@ -3,33 +3,35 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Portail des Cours • ICT Yaoundé I</title>
-  <meta name="description" content="Portail des cours et emploi du temps pour la Licence en Informatique - Université de Yaoundé I">
+  <title>ICT Vault • Université de Yaoundé I</title>
+  <meta name="description" content="Plateforme universitaire moderne de cours et emploi du temps - Filière ICT4D">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #0b0f19;
-      --bg-surface: #111827;
-      --bg-card: #1f2937;
-      --bg-card-hover: #283548;
-      --border: #374151;
+      --bg: #07090e;
+      --bg-surface: #0e121b;
+      --bg-card: #141a27;
+      --bg-card-hover: #1b2334;
+      --border: rgba(255, 255, 255, 0.08);
       --border-focus: #6366f1;
-      --text-main: #f9fafb;
-      --text-muted: #9ca3af;
-      --text-sub: #6b7280;
-      --primary: #4f46e5;
-      --primary-hover: #4338ca;
-      --primary-light: rgba(99, 102, 241, 0.15);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-sub: #64748b;
+      --primary: #6366f1;
+      --primary-gradient: linear-gradient(135deg, #6366f1, #a855f7);
+      --primary-light: rgba(99, 102, 241, 0.12);
       --accent: #10b981;
-      --accent-light: rgba(16, 185, 129, 0.15);
+      --accent-light: rgba(16, 185, 129, 0.12);
       --warning: #f59e0b;
-      --warning-light: rgba(245, 158, 11, 0.15);
       --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-      --font-mono: 'JetBrains Mono', monospace;
+      --font-mono: 'Fira Code', monospace;
+      --radius-xl: 18px;
       --radius: 12px;
       --radius-sm: 8px;
+      --shadow-card: 0 4px 20px -2px rgba(0, 0, 0, 0.5);
+      --shadow-hover: 0 12px 32px -4px rgba(0, 0, 0, 0.6);
     }
 
     html.light {
@@ -43,12 +45,13 @@
       --text-muted: #475569;
       --text-sub: #94a3b8;
       --primary: #4f46e5;
-      --primary-hover: #4338ca;
+      --primary-gradient: linear-gradient(135deg, #4f46e5, #7c3aed);
       --primary-light: rgba(79, 70, 229, 0.08);
       --accent: #059669;
-      --accent-light: rgba(5, 150, 105, 0.1);
+      --accent-light: rgba(5, 150, 105, 0.08);
       --warning: #d97706;
-      --warning-light: rgba(217, 119, 6, 0.1);
+      --shadow-card: 0 2px 10px rgba(0, 0, 0, 0.04);
+      --shadow-hover: 0 10px 25px -3px rgba(0, 0, 0, 0.08);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -60,95 +63,102 @@
       display: flex;
       flex-direction: column;
       line-height: 1.6;
-      -webkit-font-smoothing: antialiased;
+      transition: background 0.25s, color 0.25s;
     }
 
-    /* Navbar */
-    .navbar {
+    /* Modern Glass Header */
+    .header {
       position: sticky;
       top: 0;
       z-index: 50;
-      background: var(--bg-surface);
+      background: rgba(14, 18, 27, 0.85);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
       border-bottom: 1px solid var(--border);
-      backdrop-filter: blur(12px);
     }
-    .navbar-container {
-      max-width: 1280px;
+    html.light .header {
+      background: rgba(255, 255, 255, 0.88);
+    }
+    .header-inner {
+      max-width: 1240px;
       margin: 0 auto;
-      padding: 0.85rem 1.25rem;
+      padding: 0.9rem 1.5rem;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 1rem;
+      gap: 1.25rem;
     }
     .brand {
       display: flex;
       align-items: center;
-      gap: 0.75rem;
+      gap: 0.85rem;
       cursor: pointer;
-      text-decoration: none;
-      color: var(--text-main);
+      user-select: none;
     }
-    .brand-icon {
-      width: 40px;
-      height: 40px;
-      border-radius: var(--radius-sm);
-      background: linear-gradient(135deg, var(--primary), #818cf8);
+    .brand-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: var(--radius);
+      background: var(--primary-gradient);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.25rem;
+      font-size: 1.35rem;
       color: #fff;
-      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+      box-shadow: 0 6px 16px rgba(99, 102, 241, 0.35);
     }
-    .brand-text h1 {
+    .brand-info h1 {
       font-size: 1.05rem;
-      font-weight: 700;
+      font-weight: 800;
       letter-spacing: -0.02em;
     }
-    .brand-text p {
+    .brand-info p {
       font-size: 0.75rem;
       color: var(--text-muted);
+      font-weight: 500;
     }
 
-    .nav-search {
+    /* Search Input */
+    .search-wrapper {
       flex: 1;
-      max-width: 400px;
+      max-width: 420px;
       position: relative;
     }
-    .nav-search input {
+    .search-input {
       width: 100%;
-      padding: 0.6rem 1rem 0.6rem 2.4rem;
+      padding: 0.65rem 1rem 0.65rem 2.6rem;
       background: var(--bg);
       border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
+      border-radius: 9999px;
       color: var(--text-main);
       font-size: 0.875rem;
       outline: none;
-      transition: all 0.2s;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
     }
-    .nav-search input:focus {
-      border-color: var(--border-focus);
-      box-shadow: 0 0 0 3px var(--primary-light);
+    .search-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px var(--primary-light);
     }
     .search-icon {
       position: absolute;
-      left: 0.8rem;
+      left: 1rem;
       top: 50%;
       transform: translateY(-50%);
       color: var(--text-sub);
       pointer-events: none;
+      font-size: 0.95rem;
     }
 
-    .nav-actions {
+    /* Actions */
+    .header-actions {
       display: flex;
       align-items: center;
-      gap: 0.5rem;
+      gap: 0.6rem;
     }
-    .btn-icon {
-      width: 38px;
-      height: 38px;
-      border-radius: var(--radius-sm);
+    .btn-circle {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
       background: var(--bg-card);
       border: 1px solid var(--border);
       color: var(--text-main);
@@ -156,186 +166,168 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      font-size: 1.1rem;
+      font-size: 1.15rem;
       transition: all 0.2s;
     }
-    .btn-icon:hover {
+    .btn-circle:hover {
       background: var(--bg-card-hover);
-      border-color: var(--text-sub);
+      transform: translateY(-1px);
     }
 
     /* Main Container */
-    .main-content {
+    .main-body {
       flex: 1;
-      max-width: 1280px;
+      max-width: 1240px;
       width: 100%;
       margin: 0 auto;
-      padding: 1.5rem 1.25rem 4rem;
+      padding: 2rem 1.5rem 5rem;
     }
 
-    /* Navigation Pills / Tabs */
-    .view-tabs {
-      display: flex;
-      gap: 0.5rem;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 0.75rem;
-      margin-bottom: 1.5rem;
+    /* Segmented Control / Tabs */
+    .nav-tabs {
+      display: inline-flex;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.35rem;
+      gap: 0.35rem;
+      margin-bottom: 2rem;
+      max-width: 100%;
       overflow-x: auto;
     }
-    .tab-pill {
-      display: inline-flex;
+    .nav-tab-btn {
+      display: flex;
       align-items: center;
       gap: 0.5rem;
-      padding: 0.55rem 1.1rem;
+      padding: 0.6rem 1.25rem;
       border-radius: var(--radius-sm);
+      border: none;
       background: transparent;
-      border: 1px solid transparent;
       color: var(--text-muted);
       font-size: 0.875rem;
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
-      transition: all 0.2s;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
     }
-    .tab-pill:hover {
+    .nav-tab-btn:hover {
       color: var(--text-main);
-      background: var(--primary-light);
     }
-    .tab-pill.active {
-      background: var(--primary);
+    .nav-tab-btn.active {
+      background: var(--primary-gradient);
       color: #fff;
-      border-color: var(--primary);
-      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+      box-shadow: 0 4px 14px rgba(99, 102, 241, 0.3);
     }
-    .tab-pill .badge {
-      font-size: 0.7rem;
+    .nav-tab-btn .pill-count {
+      background: rgba(255, 255, 255, 0.2);
       padding: 0.15rem 0.5rem;
       border-radius: 9999px;
-      background: rgba(255, 255, 255, 0.2);
+      font-size: 0.725rem;
     }
 
-    /* Hero / Status Banner */
-    .hero-banner {
-      background: linear-gradient(135deg, rgba(79, 70, 229, 0.12), rgba(16, 185, 129, 0.08));
+    /* Hero Banner */
+    .hero-card {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.14) 0%, rgba(168, 85, 247, 0.08) 50%, rgba(16, 185, 129, 0.05) 100%);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 1.5rem;
-      margin-bottom: 2rem;
+      border-radius: var(--radius-xl);
+      padding: 2rem;
+      margin-bottom: 2.25rem;
+      position: relative;
+      overflow: hidden;
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 1rem;
+      gap: 1.5rem;
     }
-    .hero-title h2 {
-      font-size: 1.5rem;
+    .hero-card::before {
+      content: '';
+      position: absolute;
+      top: -50px;
+      right: -50px;
+      width: 200px;
+      height: 200px;
+      background: radial-gradient(circle, rgba(99, 102, 241, 0.25) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero-left h2 {
+      font-size: 1.85rem;
       font-weight: 800;
-      letter-spacing: -0.02em;
-      margin-bottom: 0.25rem;
+      letter-spacing: -0.03em;
+      margin-bottom: 0.4rem;
+      background: linear-gradient(to right, var(--text-main), var(--text-muted));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
-    .hero-title p {
+    .hero-left p {
       color: var(--text-muted);
-      font-size: 0.9rem;
+      font-size: 0.95rem;
+      max-width: 650px;
     }
-    .hero-stats {
+    .hero-badges {
       display: flex;
-      gap: 1rem;
+      gap: 0.75rem;
     }
-    .stat-chip {
+    .glass-chip {
       background: var(--bg-card);
       border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 0.6rem 1rem;
+      border-radius: var(--radius);
+      padding: 0.75rem 1.25rem;
       text-align: center;
+      box-shadow: var(--shadow-card);
     }
-    .stat-chip .stat-num {
-      font-size: 1.25rem;
-      font-weight: 700;
+    .glass-chip .num {
+      font-size: 1.5rem;
+      font-weight: 800;
       color: var(--primary);
+      line-height: 1.1;
     }
-    .stat-chip .stat-label {
+    .glass-chip .lbl {
       font-size: 0.72rem;
       color: var(--text-muted);
       text-transform: uppercase;
-      letter-spacing: 0.05em;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      margin-top: 0.25rem;
     }
 
     /* Today's Schedule Card */
-    .today-card {
+    .today-section {
       background: var(--bg-surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 1.25rem;
-      margin-bottom: 2rem;
+      border-radius: var(--radius-xl);
+      padding: 1.75rem;
+      margin-bottom: 2.5rem;
+      box-shadow: var(--shadow-card);
     }
-    .today-header {
+    .today-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 1rem;
+      margin-bottom: 1.25rem;
     }
-    .today-header h3 {
-      font-size: 1.1rem;
-      font-weight: 700;
+    .today-top h3 {
+      font-size: 1.15rem;
+      font-weight: 800;
       display: flex;
       align-items: center;
-      gap: 0.5rem;
+      gap: 0.6rem;
     }
-    .today-classes {
+    .room-badge {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-light);
+      padding: 0.3rem 0.75rem;
+      border-radius: 9999px;
+      border: 1px solid rgba(16, 185, 129, 0.25);
+    }
+    .today-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
       gap: 1rem;
     }
-    .class-item {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-left: 4px solid var(--primary);
-      border-radius: var(--radius-sm);
-      padding: 1rem;
-      transition: transform 0.15s, border-color 0.15s;
-      cursor: pointer;
-    }
-    .class-item:hover {
-      transform: translateY(-2px);
-      border-color: var(--primary);
-    }
-    .class-time {
-      display: inline-block;
-      font-size: 0.75rem;
-      font-weight: 600;
-      color: var(--primary);
-      background: var(--primary-light);
-      padding: 0.2rem 0.5rem;
-      border-radius: 4px;
-      margin-bottom: 0.5rem;
-    }
-    .class-code {
-      font-size: 1.1rem;
-      font-weight: 700;
-      margin-bottom: 0.25rem;
-    }
-    .class-info {
-      font-size: 0.8rem;
-      color: var(--text-muted);
-      display: flex;
-      justify-content: space-between;
-    }
-
-    /* Course Grid */
-    .section-title {
-      font-size: 1.25rem;
-      font-weight: 700;
-      margin-bottom: 1rem;
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-    }
-    .course-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-      gap: 1.25rem;
-    }
-    .course-card {
+    .today-item {
       background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: var(--radius);
@@ -343,75 +335,166 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      transition: all 0.2s;
       cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
       position: relative;
-      overflow: hidden;
     }
-    .course-card:hover {
+    .today-item:hover {
       background: var(--bg-card-hover);
-      transform: translateY(-3px);
-      border-color: var(--border-focus);
-      box-shadow: 0 10px 20px -5px rgba(0, 0, 0, 0.3);
+      transform: translateY(-2px);
+      border-color: var(--primary);
+      box-shadow: var(--shadow-hover);
     }
-    .card-top {
-      margin-bottom: 1rem;
+    .today-time-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--primary);
+      background: var(--primary-light);
+      padding: 0.25rem 0.65rem;
+      border-radius: 6px;
+      margin-bottom: 0.75rem;
+      width: fit-content;
     }
-    .card-badges {
+    .today-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin-bottom: 0.4rem;
+    }
+    .today-footer {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 0.75rem;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 0.5rem;
     }
-    .code-badge {
-      font-size: 0.85rem;
+
+    /* Course Grid */
+    .grid-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.25rem;
+    }
+    .grid-header h3 {
+      font-size: 1.25rem;
       font-weight: 800;
-      letter-spacing: 0.05em;
-      color: #fff;
-      background: var(--primary);
-      padding: 0.25rem 0.65rem;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+    .courses-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 1.35rem;
+    }
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: var(--shadow-card);
+      position: relative;
+      overflow: hidden;
+    }
+    .card:hover {
+      background: var(--bg-card-hover);
+      transform: translateY(-4px);
+      border-color: rgba(99, 102, 241, 0.4);
+      box-shadow: var(--shadow-hover);
+    }
+    .card-meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+    .card-icon-code {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .card-emoji {
+      font-size: 1.6rem;
+      line-height: 1;
+    }
+    .card-code {
+      font-family: var(--font-mono);
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-main);
+      background: var(--primary-light);
+      padding: 0.2rem 0.6rem;
       border-radius: 6px;
     }
-    .count-badge {
-      font-size: 0.75rem;
-      color: var(--text-muted);
-      background: var(--bg);
-      border: 1px solid var(--border);
-      padding: 0.2rem 0.55rem;
-      border-radius: 9999px;
-    }
-    .course-title {
-      font-size: 1.1rem;
+    .card-tag {
+      font-size: 0.725rem;
       font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-sub);
+    }
+    .card-title {
+      font-size: 1.15rem;
+      font-weight: 800;
       line-height: 1.4;
       margin-bottom: 0.5rem;
     }
-    .course-prof {
-      font-size: 0.825rem;
+    .card-prof {
+      font-size: 0.85rem;
       color: var(--text-muted);
+      margin-bottom: 1.25rem;
     }
-    .card-footer {
+    .card-bottom {
       border-top: 1px solid var(--border);
       padding-top: 0.85rem;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.825rem;
-      font-weight: 600;
+      font-size: 0.85rem;
+    }
+    .card-notes-count {
+      color: var(--text-muted);
+      font-size: 0.8rem;
+    }
+    .card-btn-open {
       color: var(--primary);
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: gap 0.2s;
+    }
+    .card:hover .card-btn-open {
+      gap: 0.6rem;
     }
 
-    /* Timetable Grid View */
-    .timetable-controls {
+    /* Timetable Modern Page */
+    .timetable-wrap {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 1.75rem;
+      box-shadow: var(--shadow-card);
+    }
+    .filter-pills-row {
       display: flex;
-      gap: 0.75rem;
+      gap: 0.5rem;
       flex-wrap: wrap;
       margin-bottom: 1.5rem;
-      align-items: center;
     }
-    .filter-btn {
-      padding: 0.45rem 0.85rem;
-      border-radius: var(--radius-sm);
+    .pill-btn {
+      padding: 0.5rem 1rem;
+      border-radius: 9999px;
       border: 1px solid var(--border);
       background: var(--bg-card);
       color: var(--text-muted);
@@ -420,400 +503,415 @@
       cursor: pointer;
       transition: all 0.15s;
     }
-    .filter-btn:hover {
+    .pill-btn:hover {
+      background: var(--bg-card-hover);
       color: var(--text-main);
-      background: var(--bg-card-hover);
     }
-    .filter-btn.active {
-      background: var(--accent);
+    .pill-btn.active {
+      background: var(--primary-gradient);
       color: #fff;
-      border-color: var(--accent);
-    }
-    .edt-table-wrap {
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      overflow-x: auto;
-      margin-bottom: 2rem;
-    }
-    .edt-table {
-      width: 100%;
-      border-collapse: collapse;
-      text-align: left;
-      font-size: 0.875rem;
-    }
-    .edt-table th, .edt-table td {
-      padding: 1rem 1.25rem;
-      border-bottom: 1px solid var(--border);
-    }
-    .edt-table th {
-      background: var(--bg-card);
-      font-weight: 700;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      font-size: 0.75rem;
-      letter-spacing: 0.05em;
-    }
-    .edt-table tr:hover td {
-      background: var(--bg-card-hover);
-    }
-    .edt-course-chip {
-      display: inline-block;
-      font-weight: 700;
-      color: var(--primary);
-      background: var(--primary-light);
-      padding: 0.25rem 0.6rem;
-      border-radius: 6px;
-      cursor: pointer;
-      transition: all 0.15s;
-      margin-right: 0.25rem;
-    }
-    .edt-course-chip:hover {
-      background: var(--primary);
-      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
     }
 
-    /* Note Reader View */
-    .reader-view {
-      display: none;
+    .edt-cards-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 1.25rem;
     }
-    .reader-header {
-      background: var(--bg-surface);
+    .edt-card {
+      background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 1.25rem;
-      margin-bottom: 1.5rem;
+      transition: all 0.2s;
+    }
+    .edt-card:hover {
+      border-color: var(--primary);
+      transform: translateY(-2px);
+    }
+    .edt-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.75rem;
+    }
+    .edt-day-badge {
+      font-weight: 800;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .edt-time-badge {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--primary);
+      background: var(--primary-light);
+      padding: 0.2rem 0.55rem;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+    .edt-course-name {
+      font-size: 1.1rem;
+      font-weight: 800;
+      margin-bottom: 0.5rem;
+      cursor: pointer;
+      color: var(--text-main);
+      transition: color 0.15s;
+    }
+    .edt-course-name:hover {
+      color: var(--primary);
+    }
+    .edt-meta-line {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 0.5rem;
+    }
+
+    /* Full Reader View */
+    .reader-page {
+      display: none;
+    }
+    .reader-top-bar {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 1.25rem 1.75rem;
+      margin-bottom: 1.75rem;
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
       gap: 1rem;
+      box-shadow: var(--shadow-card);
     }
-    .reader-title-area {
-      display: flex;
-      align-items: center;
-      gap: 1rem;
-    }
-    .btn-back {
-      padding: 0.5rem 0.9rem;
+    .btn-return {
+      padding: 0.55rem 1.15rem;
       background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
       color: var(--text-main);
-      font-size: 0.85rem;
-      font-weight: 600;
+      font-size: 0.875rem;
+      font-weight: 700;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 0.4rem;
-      transition: all 0.15s;
+      gap: 0.5rem;
+      transition: all 0.2s;
     }
-    .btn-back:hover {
+    .btn-return:hover {
       background: var(--bg-card-hover);
       border-color: var(--text-sub);
     }
-    .reader-course-meta h2 {
-      font-size: 1.35rem;
+    .reader-meta-title h2 {
+      font-size: 1.4rem;
       font-weight: 800;
     }
-    .reader-course-meta p {
-      font-size: 0.8rem;
+    .reader-meta-title p {
+      font-size: 0.825rem;
       color: var(--text-muted);
     }
 
-    .reader-layout {
+    .reader-split {
       display: grid;
-      grid-template-columns: 280px 1fr;
-      gap: 1.5rem;
+      grid-template-columns: 290px 1fr;
+      gap: 2rem;
       align-items: start;
     }
-    @media (max-width: 860px) {
-      .reader-layout {
+    @media (max-width: 900px) {
+      .reader-split {
         grid-template-columns: 1fr;
       }
     }
-    .chapter-sidebar {
+    .reader-sidebar {
       background: var(--bg-surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 1rem;
+      border-radius: var(--radius-xl);
+      padding: 1.25rem;
       position: sticky;
-      top: 5rem;
+      top: 5.5rem;
+      box-shadow: var(--shadow-card);
     }
-    .chapter-sidebar h4 {
-      font-size: 0.8rem;
+    .sidebar-heading {
+      font-size: 0.75rem;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.08em;
       color: var(--text-sub);
-      margin-bottom: 0.75rem;
+      font-weight: 800;
+      margin-bottom: 0.85rem;
       padding-bottom: 0.5rem;
       border-bottom: 1px solid var(--border);
     }
-    .chapter-list {
+    .doc-nav-list {
       list-style: none;
       display: flex;
       flex-direction: column;
       gap: 0.35rem;
     }
-    .chapter-link {
-      padding: 0.55rem 0.75rem;
+    .doc-nav-item {
+      padding: 0.65rem 0.85rem;
       border-radius: var(--radius-sm);
       color: var(--text-muted);
-      font-size: 0.85rem;
-      font-weight: 500;
+      font-size: 0.875rem;
+      font-weight: 600;
       cursor: pointer;
-      display: block;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
       transition: all 0.15s;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
-    .chapter-link:hover {
+    .doc-nav-item:hover {
       background: var(--bg-card-hover);
       color: var(--text-main);
     }
-    .chapter-link.active {
+    .doc-nav-item.active {
       background: var(--primary-light);
       color: var(--primary);
       font-weight: 700;
     }
 
-    .markdown-card {
+    .doc-container {
       background: var(--bg-surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 2rem;
-      font-size: 0.95rem;
-      overflow-x: auto;
+      border-radius: var(--radius-xl);
+      padding: 2.75rem;
+      box-shadow: var(--shadow-card);
+      min-height: 500px;
+    }
+    @media (max-width: 600px) {
+      .doc-container { padding: 1.5rem; }
     }
 
-    /* Markdown Render Styles */
-    .md-content h1 { font-size: 1.85rem; font-weight: 800; margin: 1.5rem 0 1rem; border-bottom: 1px solid var(--border); padding-bottom: 0.5rem; }
-    .md-content h2 { font-size: 1.4rem; font-weight: 700; margin: 1.4rem 0 0.8rem; color: var(--text-main); }
-    .md-content h3 { font-size: 1.15rem; font-weight: 700; margin: 1.2rem 0 0.6rem; color: var(--text-main); }
-    .md-content h4 { font-size: 1rem; font-weight: 600; margin: 1rem 0 0.5rem; }
-    .md-content p { margin-bottom: 1rem; color: var(--text-muted); line-height: 1.7; }
-    .md-content ul, .md-content ol { margin: 0 0 1rem 1.5rem; color: var(--text-muted); }
-    .md-content li { margin-bottom: 0.35rem; }
-    .md-content blockquote {
+    /* Markdown Rich Typography */
+    .prose h1 { font-size: 2.1rem; font-weight: 800; margin: 1.5rem 0 1rem; border-bottom: 1px solid var(--border); padding-bottom: 0.75rem; letter-spacing: -0.03em; }
+    .prose h2 { font-size: 1.5rem; font-weight: 800; margin: 1.75rem 0 0.85rem; letter-spacing: -0.02em; }
+    .prose h3 { font-size: 1.25rem; font-weight: 700; margin: 1.4rem 0 0.65rem; }
+    .prose h4 { font-size: 1.05rem; font-weight: 700; margin: 1.15rem 0 0.5rem; }
+    .prose p { margin-bottom: 1.15rem; color: var(--text-muted); line-height: 1.8; font-size: 1rem; }
+    .prose ul, .prose ol { margin: 0 0 1.25rem 1.5rem; color: var(--text-muted); }
+    .prose li { margin-bottom: 0.4rem; }
+    .prose blockquote {
       border-left: 4px solid var(--primary);
       background: var(--primary-light);
-      padding: 0.75rem 1rem;
-      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-      margin-bottom: 1rem;
+      padding: 1rem 1.25rem;
+      border-radius: 0 var(--radius) var(--radius) 0;
+      margin: 1.25rem 0;
       color: var(--text-main);
       font-style: italic;
     }
-    .md-content pre {
+
+    /* Code Terminal Block */
+    .code-box {
       background: #0d1117;
-      color: #e6edf3;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: var(--radius);
+      margin: 1.5rem 0;
+      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    }
+    .code-header {
+      background: #161b22;
+      padding: 0.5rem 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    .mac-dots {
+      display: flex;
+      gap: 6px;
+    }
+    .mac-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+    .mac-dot.red { background: #ff5f56; }
+    .mac-dot.yellow { background: #ffbd2e; }
+    .mac-dot.green { background: #27c93f; }
+    .code-box pre {
       padding: 1.25rem;
-      border-radius: var(--radius-sm);
       overflow-x: auto;
       font-family: var(--font-mono);
-      font-size: 0.875rem;
-      margin-bottom: 1.25rem;
-      border: 1px solid var(--border);
-      position: relative;
+      font-size: 0.9rem;
+      color: #e6edf3;
+      line-height: 1.6;
     }
-    .md-content code {
-      font-family: var(--font-mono);
-      font-size: 0.85em;
-      background: var(--bg-card);
-      padding: 0.2rem 0.4rem;
+    .copy-pill {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.25rem 0.65rem;
       border-radius: 4px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .copy-pill:hover { background: rgba(255, 255, 255, 0.2); }
+    .prose code {
+      font-family: var(--font-mono);
+      font-size: 0.875em;
+      background: var(--bg-card);
       border: 1px solid var(--border);
+      padding: 0.2rem 0.45rem;
+      border-radius: 4px;
       color: #f43f5e;
     }
-    .md-content pre code {
+    .prose pre code {
       background: transparent;
       padding: 0;
       border: none;
       color: inherit;
     }
-    .md-content table {
+
+    /* Tables */
+    .prose table {
       width: 100%;
       border-collapse: collapse;
-      margin: 1.25rem 0;
-    }
-    .md-content table th, .md-content table td {
+      margin: 1.5rem 0;
+      border-radius: var(--radius);
+      overflow: hidden;
       border: 1px solid var(--border);
-      padding: 0.75rem 1rem;
+    }
+    .prose th, .prose td {
+      padding: 0.9rem 1.15rem;
+      border-bottom: 1px solid var(--border);
       text-align: left;
     }
-    .md-content table th {
+    .prose th {
       background: var(--bg-card);
       font-weight: 700;
+      color: var(--text-main);
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
     }
-    .md-content a.wikilink {
+    .prose a.wikilink {
       color: var(--primary);
+      font-weight: 700;
       text-decoration: underline;
-      text-underline-offset: 3px;
-      font-weight: 600;
+      text-underline-offset: 4px;
       cursor: pointer;
     }
-    .md-content hr {
+    .prose hr {
       border: none;
       border-top: 1px solid var(--border);
-      margin: 1.75rem 0;
+      margin: 2rem 0;
     }
-
-    /* Callouts */
-    .callout {
-      border-left: 4px solid var(--primary);
-      background: var(--primary-light);
-      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-      padding: 0.85rem 1rem;
-      margin: 1rem 0;
-    }
-    .callout-title {
-      font-weight: 700;
-      font-size: 0.9rem;
-      margin-bottom: 0.35rem;
-      display: flex;
-      align-items: center;
-      gap: 0.4rem;
-    }
-    .callout.tip { border-color: var(--accent); background: var(--accent-light); }
-    .callout.warning { border-color: var(--warning); background: var(--warning-light); }
 
     /* Footer */
-    footer {
+    .footer {
       border-top: 1px solid var(--border);
-      padding: 1.5rem;
+      padding: 2rem;
       text-align: center;
       color: var(--text-sub);
-      font-size: 0.8rem;
+      font-size: 0.85rem;
       margin-top: auto;
     }
-
-    /* Copy Button on Pre */
-    .copy-btn {
-      position: absolute;
-      top: 0.5rem;
-      right: 0.5rem;
-      background: rgba(255, 255, 255, 0.1);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      color: #fff;
-      font-size: 0.72rem;
-      padding: 0.25rem 0.6rem;
-      border-radius: 4px;
-      cursor: pointer;
-      opacity: 0;
-      transition: opacity 0.2s;
-    }
-    pre:hover .copy-btn { opacity: 1; }
-    .copy-btn:hover { background: rgba(255, 255, 255, 0.25); }
   </style>
 </head>
 <body>
 
-  <!-- Navbar -->
-  <header class="navbar">
-    <div class="navbar-container">
-      <div class="brand" onclick="app.showHome()">
-        <div class="brand-icon">🎓</div>
-        <div class="brand-text">
-          <h1>ICT Hub Yaoundé I</h1>
-          <p>Licence Informatique • 2026-2027</p>
+  <!-- Top Glass Header -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="brand" onclick="app.setView('l3')">
+        <div class="brand-badge">⚡</div>
+        <div class="brand-info">
+          <h1>ICT Vault • UY1</h1>
+          <p>Licence 3 Informatique • 2026-2027</p>
         </div>
       </div>
 
-      <div class="nav-search">
+      <div class="search-wrapper">
         <span class="search-icon">🔍</span>
-        <input type="text" id="globalSearch" placeholder="Rechercher un cours, chapitre, matière..." oninput="app.search(this.value)">
+        <input type="text" class="search-input" id="globalSearch" placeholder="Rechercher cours, notions, chapitres..." oninput="app.search(this.value)">
       </div>
 
-      <div class="nav-actions">
-        <button class="btn-icon" id="themeToggle" onclick="app.toggleTheme()" title="Basculer thème sombre / clair">🌓</button>
+      <div class="header-actions">
+        <button class="btn-circle" onclick="app.toggleTheme()" title="Mode Sombre / Clair">🌓</button>
       </div>
     </div>
   </header>
 
-  <!-- Main Content Area -->
-  <main class="main-content">
+  <!-- Main Body -->
+  <main class="main-body">
 
-    <!-- View Navigation Tabs -->
-    <div class="view-tabs" id="tabBar">
-      <button class="tab-pill active" onclick="app.setView('l3')">
-        📚 Licence 3 (L3) <span class="badge" id="badgeL3">0</span>
+    <!-- Navigation Tabs -->
+    <div class="nav-tabs">
+      <button class="nav-tab-btn active" id="tabL3" onclick="app.setView('l3')">
+        📚 Licence 3 (L3) <span class="pill-count" id="badgeL3">10</span>
       </button>
-      <button class="tab-pill" onclick="app.setView('edt')">
-        📅 Emploi du Temps <span class="badge">S107</span>
+      <button class="nav-tab-btn" id="tabEdt" onclick="app.setView('edt')">
+        📅 Emploi du Temps <span class="pill-count">S107</span>
       </button>
-      <button class="tab-pill" onclick="app.setView('l2')">
-        🗄️ Archives L2 <span class="badge" id="badgeL2">0</span>
+      <button class="nav-tab-btn" id="tabL2" onclick="app.setView('l2')">
+        🗄️ Archives L2 <span class="pill-count" id="badgeL2">8</span>
       </button>
     </div>
 
-    <!-- Container for Views -->
-    <div id="viewContainer">
-      <!-- Injected by JavaScript -->
-    </div>
+    <!-- Dynamic Container for Active Tab -->
+    <div id="viewContainer"></div>
 
-    <!-- Reader View -->
-    <div id="readerView" class="reader-view">
-      <div class="reader-header">
-        <div class="reader-title-area">
-          <button class="btn-back" onclick="app.closeReader()">← Retour aux cours</button>
-          <div class="reader-course-meta">
-            <h2 id="readerCourseTitle">Code</h2>
-            <p id="readerCourseSub">Enseignant</p>
-          </div>
+    <!-- Document Reader View -->
+    <section id="readerView" class="reader-page">
+      <div class="reader-top-bar">
+        <button class="btn-return" onclick="app.closeReader()">← Retour aux cours</button>
+        <div class="reader-meta-title">
+          <h2 id="readerTitle">Code</h2>
+          <p id="readerSub">Niveau • Enseignant</p>
         </div>
       </div>
 
-      <div class="reader-layout">
-        <aside class="chapter-sidebar">
-          <h4>Notes & Chapitres</h4>
-          <ul class="chapter-list" id="chapterList"></ul>
+      <div class="reader-split">
+        <aside class="reader-sidebar">
+          <div class="sidebar-heading">Chapitres & Fiches</div>
+          <ul class="doc-nav-list" id="docList"></ul>
         </aside>
 
-        <article class="markdown-card">
-          <div id="mdOutput" class="md-content"></div>
+        <article class="doc-container">
+          <div id="docMarkdown" class="prose"></div>
         </article>
       </div>
-    </div>
+    </section>
 
   </main>
 
-  <footer>
-    <p>🎓 Plateforme de révision • Filière ICT4D • Département d'Informatique • Université de Yaoundé I</p>
+  <footer class="footer">
+    <p>🎓 Espace de travail universitaire • Filière ICT4D • Département d'Informatique • Université de Yaoundé I</p>
   </footer>
 
   <script>
-    const DATA = {"l3": [{"code": "ENG303", "title": "English", "prof": "", "level": "L3", "notes_count": 1, "notes": [{"filename": "ENG303.md", "slug": "ENG303", "title": "English", "content": "# ENG303 — English\n> Professeur : | Semestre 1 | 2026-2027 | Salle S107\n\n## 📌 Informations générales\n- Crédit : \n- Objectif : \n\n## 📚 Séances de cours\n\n### Séance 1 — \n**Date :** \n**Thème :**\n\n#### Notes\n\n\n#### Questions à poser\n\n\n#### À réviser\n\n---\n", "size": 250}]}, {"code": "FRA303", "title": "Français", "prof": "", "level": "L3", "notes_count": 1, "notes": [{"filename": "FRA303.md", "slug": "FRA303", "title": "Français", "content": "# FRA303 — Français\n> Professeur : | Semestre 1 | 2026-2027 | Salle S107\n\n## 📌 Informations générales\n- Crédit : \n- Objectif : \n\n## 📚 Séances de cours\n\n### Séance 1 — \n**Date :** \n**Thème :**\n\n#### Notes\n\n\n#### Questions à poser\n\n\n#### À réviser\n\n---\n", "size": 251}]}, {"code": "ICT300", "title": "ICT300", "prof": "", "level": "L3", "notes_count": 1, "notes": [{"filename": "ICT300.md", "slug": "ICT300", "title": "ICT300", "content": "# ICT300\n> Professeur : | Semestre 1 | 2026-2027 | Salle S107\n\n## 📌 Informations générales\n- Crédit : \n- Objectif : \n\n## 📚 Séances de cours\n\n### Séance 1 — \n**Date :** \n**Thème :**\n\n#### Notes\n\n\n#### Questions à poser\n\n\n#### À réviser\n\n---\n", "size": 240}]}, {"code": "ICT301", "title": "ICT301", "prof": "", "level": "L3", "notes_count": 1, "notes": [{"filename": "ICT301.md", "slug": "ICT301", "title": "ICT301", "content": "# ICT301\n> Professeur : | Semestre 1 | 2026-2027 | Salle S107\n\n## 📌 Informations générales\n- Crédit : \n- Objectif : \n\n## 📚 Séances de cours\n\n### Séance 1 — \n**Date :** \n**Thème :**\n\n#### Notes\n\n\n#### Questions à poser\n\n\n#### À réviser\n\n---\n", "size": 240}]}, {"code": "ICT303", "title": "ICT303", "prof": "", "level": "L3", "notes_count": 1, "notes": [{"filename": "ICT303.md", "slug": "ICT303", "title": "ICT303", "content": "# ICT303\n> Professeur : | Semestre 1 | 2026-2027 | Salle S107\n\n## 📌 Informations générales\n- Crédit : \n- Objectif : \n\n## 📚 Séances de cours\n\n### Séance 1 — \n**Date :** \n**Thème :**\n\n#### Notes\n\n\n#### Questions à poser\n\n\n#### À réviser\n\n---\n", "size": 240}]}, {"code": "ICT305", "title": "ICT305", "prof": "", "level": "L3", "notes_count": 1, "notes": [{"filename": "ICT305.md", "slug": "ICT305", "title": "ICT305", "content": "# ICT305\n> Professeur : | Semestre 1 | 2026-2027 | Salle S107\n\n## 📌 Informations générales\n- Crédit : \n- Objectif : \n\n## 📚 Séances de cours\n\n### Séance 1 — \n**Date :** \n**Thème :**\n\n#### Notes\n\n\n#### Questions à poser\n\n\n#### À réviser\n\n---\n", "size": 240}]}, {"code": "ICT307", "title": "ICT307", "prof": "", "level": "L3", "notes_count": 1, "notes": [{"filename": "ICT307.md", "slug": "ICT307", "title": "ICT307", "content": "# ICT307\n> Professeur : | Semestre 1 | 2026-2027 | Salle S107\n\n## 📌 Informations générales\n- Crédit : \n- Objectif : \n\n## 📚 Séances de cours\n\n### Séance 1 — \n**Date :** \n**Thème :**\n\n#### Notes\n\n\n#### Questions à poser\n\n\n#### À réviser\n\n---\n", "size": 240}]}, {"code": "ICT313", "title": "ICT313", "prof": "", "level": "L3", "notes_count": 1, "notes": [{"filename": "ICT313.md", "slug": "ICT313", "title": "ICT313", "content": "# ICT313\n> Professeur : | Semestre 1 | 2026-2027 | Salle S107\n\n## 📌 Informations générales\n- Crédit : \n- Objectif : \n\n## 📚 Séances de cours\n\n### Séance 1 — \n**Date :** \n**Thème :**\n\n#### Notes\n\n\n#### Questions à poser\n\n\n#### À réviser\n\n---\n", "size": 240}]}, {"code": "ICT315", "title": "ICT315", "prof": "", "level": "L3", "notes_count": 1, "notes": [{"filename": "ICT315.md", "slug": "ICT315", "title": "ICT315", "content": "# ICT315\n> Professeur : | Semestre 1 | 2026-2027 | Salle S107\n\n## 📌 Informations générales\n- Crédit : \n- Objectif : \n\n## 📚 Séances de cours\n\n### Séance 1 — \n**Date :** \n**Thème :**\n\n#### Notes\n\n\n#### Questions à poser\n\n\n#### À réviser\n\n---\n", "size": 240}]}, {"code": "ICT317", "title": "ICT317", "prof": "", "level": "L3", "notes_count": 1, "notes": [{"filename": "ICT317.md", "slug": "ICT317", "title": "ICT317", "content": "# ICT317\n> Professeur : | Semestre 1 | 2026-2027 | Salle S107\n\n## 📌 Informations générales\n- Crédit : \n- Objectif : \n\n## 📚 Séances de cours\n\n### Séance 1 — \n**Date :** \n**Thème :**\n\n#### Notes\n\n\n#### Questions à poser\n\n\n#### À réviser\n\n---\n", "size": 240}]}], "l2": [{"code": "ICT202", "title": "Developpement mobile", "prof": "FOMEKONG", "level": "L2", "notes_count": 1, "notes": [{"filename": "ICT202.md", "slug": "ICT202", "title": "Developpement mobile", "content": "# ICT202 — Developpement mobile\n> Professeur : FOMEKONG | Semestre 2 | 2025-2026\n\n## 📌 Informations générales\n- Crédit : \n- Objectif : \n\n## 📚 Séances de cours\n\n### Séance 1 — \n**Date :** \n**Thème :**\n\n#### Notes\n\n\n#### Questions à poser\n\n\n#### À réviser\n\n---", "size": 258}]}, {"code": "ICT204", "title": "Systèmes d'exploitation", "prof": "MASSOUD", "level": "L2", "notes_count": 5, "notes": [{"filename": "Chap I.md", "slug": "Chap I", "title": "Introduction aux Systèmes d'Exploitation Linux", "content": "\n# ICT 204 — Introduction aux Systèmes d'Exploitation Linux\n\n> **Module :** ICT 204  \n> **Chapitre :** I — Introduction aux OS Linux  \n> **Tags :** #linux #os #distributions #paquets #ict204\n\n---\n\n## Table des matières\n\n- [[#I. Quelques distributions Linux]]\n    - [[#a. Debian]]\n    - [[#b. Ubuntu]]\n    - [[#c. Red Hat]]\n- [[#II. Obtenir de l'aide sur Linux]]\n    - [[#1. Le paramètre --help]]\n    - [[#2. La commande man]]\n- [[#III. Les gestionnaires de paquets]]\n    - [[#A. Red Hat Package Manager (RPM)]]\n        - [[#a. Notion de package]]\n        - [[#b. Le gestionnaire RPM]]\n        - [[#c. Installation, mise à jour et suppression]]\n        - [[#d. Requêtes RPM]]\n    - [[#B. Le gestionnaire YUM]]\n\n---\n\n## I. Quelques distributions Linux\n\n### a. Debian\n\n> Fondée en **1993** par **Ian Murdock**\n\nDebian a longtemps été la seule distribution composée uniquement de logiciels **libres et open source**.\n\n#### ✅ Avantages\n\n- Nombre gigantesque de packages (plusieurs milliers)\n- Gestionnaire de paquets **APT** (Advanced Package Tool) très pratique et performant\n- Distribution **100% open source**\n- **Stabilité** excellente pour un environnement de production\n\n#### ❌ Inconvénients\n\n- Packages souvent **anciens**, mis à jour de façon irrégulière\n- Risques liés à la **multiplication des paquets** et des dépendances\n- Installation et configuration relativement **complexes**\n\n> [!note] Remarque Ces inconvénients ne sont pas forcément des défauts selon le contexte d'utilisation.\n\n---\n\n### b. Ubuntu\n\n> Fondée en **2005** par **Mark Shuttleworth** (sud-africain)  \n> Budget initial : **10 millions de dollars**\n\nUbuntu est une distribution idéale pour les informaticiens, ingénieurs et administrateurs réseaux. Elle est née de la volonté d'améliorer Debian et de corriger ses inconvénients.\n\n#### ✅ Avantages\n\n- Distribution **dérivée de Debian**\n- **Compatible** avec les packages Debian\n- Système d'installation **très simple**\n- Mises à jour **régulières**\n- Environnement graphique **agréable**\n\n---\n\n### c. Red Hat\n\n> Fondée en **1995** par **Robert Young** et **Marc Ewing**\n\nEn **2003**, la version **9.0** est la dernière destinée officiellement au grand public. Les versions suivantes ont été confiées au projet communautaire **Fedora**. Red Hat se concentre désormais sur le monde de l'entreprise avec ses distributions commerciales appelées **Red Hat Enterprise Linux (RHEL)**.\n\n#### ✅ Caractéristiques\n\n- Versions professionnelles destinées aux **entreprises**\n- Solutions couvrant les postes de travail jusqu'aux **grands serveurs**\n- Nombreuses **architectures matérielles** supportées\n- **Support commercial** inclus\n- Mises à jour régulières et garanties\n\n---\n\n## II. Obtenir de l'aide sur Linux\n\nIl n'est pas possible de mémoriser tous les paramètres et arguments de chaque commande. Linux propose au moins **deux mécanismes** pour obtenir de l'aide.\n\n### 1. Le paramètre `--help`\n\nLa plupart du temps, le paramètre `--help` affiche l'aide incluse directement dans le programme.\n\n```bash\ndate --help\n```\n\n> [!warning] Commandes internes Les commandes internes n'acceptent pas `--help`. Pour elles, l'interpréteur de commandes propose la commande `help`.\n> \n> - **Seule** → affiche la liste de toutes les commandes internes\n> - **Avec un nom de commande** → affiche l'aide de cette commande précise\n\n```bash\n# Lister les commandes internes\nhelp\n\n# Aide d'une commande interne spécifique\nhelp cd\n```\n\n---\n\n### 2. La commande `man`\n\nQuand les mécanismes précédents sont insuffisants, l'aide se trouve dans le **manuel UNIX**, accessible via la commande `man`, quel que soit le shell utilisé.\n\n```bash\nman <nom_de_la_commande>\n\n# Exemple\nman ls\n```\n\n#### Structure d'une page de manuel\n\n|Section|Contenu|\n|---|---|\n|**NAME**|Nom et rôle de la commande|\n|**SYNOPSIS**|Syntaxe générale, paramètres et arguments acceptés|\n|**DESCRIPTION**|Mode d'emploi détaillé du fonctionnement de la commande|\n|**OPTIONS**|Description détaillée de chaque paramètre possible|\n|**EXAMPLES**|Exemples concrets d'utilisation _(si présents)_|\n\n> [!tip] Astuce Toutes les sections ne sont pas forcément présentes dans chaque page de manuel.\n\n---\n\n## III. Les gestionnaires de paquets\n\n### A. Red Hat Package Manager (RPM)\n\n#### a. Notion de package\n\nContrairement à d'autres systèmes d'exploitation, il est rare sur Linux d'avoir un programme d'installation interactif. Certains éditeurs proposent des scripts d'installation qui se contentent souvent de **décompresser et désarchiver** les fichiers.\n\nLes deux formats de packages principaux sous Linux sont :\n\n|Distribution|Format de package|\n|---|---|\n|**Red Hat**, Fedora, Mandriva|**RPM**|\n|**Debian**, Ubuntu, Deepin|**DPKG**|\n\n---\n\n#### b. Le gestionnaire RPM\n\nLe gestionnaire **RPM (Red Hat Package Manager)** a été inventé par Red Hat puis adopté massivement par d'autres distributions. Il simplifie fortement :\n\n- La **distribution** de logiciels\n- L'**installation** de logiciels\n- La **mise à jour** de logiciels\n- La **suppression** de logiciels\n\nIl se base sur des commandes en ligne.\n\n---\n\n#### c. Installation, mise à jour et suppression\n\n```bash\n# Installer un package\nrpm -i package.rpm\n\n# Installer avec affichage détaillé et barre de progression\nrpm -ivh package.rpm\n\n# Mettre à jour un package\nrpm -U package.rpm\n\n# Supprimer un package\nrpm -e package\n```\n\n|Option|Signification|\n|---|---|\n|`-i`|Install|\n|`-U`|Upgrade (installe ou met à jour)|\n|`-e`|Erase (supprimer)|\n|`-v`|Verbose (affichage détaillé)|\n|`-h`|Hash (affiche une barre de progression)|\n\n---\n\n#### d. Requêtes RPM\n\nLa base de données RPM peut être interrogée rapidement avec l'option `-q` suivie de sous-options :\n\n```bash\nrpm -q [option] [package]\n```\n\n|Option|Description|\n|---|---|\n|`-qa`|Liste **tous** les packages installés|\n|`-qi`|Informations générales sur un package|\n|`-ql`|Liste des fichiers d'un package|\n|`-qf <fichier>`|Identifie à quel package appartient un fichier|\n\n```bash\n# Exemples\nrpm -qa                  # Lister tous les packages installés\nrpm -qi bash             # Infos sur le package \"bash\"\nrpm -ql bash             # Fichiers installés par \"bash\"\nrpm -qf /bin/ls          # Quel package a installé /bin/ls ?\n```\n\n---\n\n### B. Le gestionnaire YUM\n\n**YUM (Yellowdog Updater Modified)** est un gestionnaire de paquets de niveau supérieur qui s'appuie sur RPM. Il résout automatiquement les **dépendances** entre paquets, contrairement à RPM seul.\n\n```bash\n# Installer un package\nyum install <package>\n\n# Mettre à jour un package\nyum update <package>\n\n# Mettre à jour tous les packages\nyum update\n\n# Supprimer un package\nyum remove <package>\n\n# Rechercher un package\nyum search <mot-clé>\n\n# Informations sur un package\nyum info <package>\n```\n\n#### 🚀 Fonctions avancées de YUM\n\nPour aller plus loin avec YUM, voici des commandes essentielles pour un administrateur :\n\n| Commande | Description |\n| --- | --- |\n| `yum provides <fichier>` | Trouve quel package contient un fichier spécifique (équivalent de `rpm -qf`) |\n| `yum history` | Affiche l'historique de toutes les transactions (installations, suppressions) |\n| `yum history undo <ID>` | Annule une transaction spécifique (très utile pour revenir en arrière) |\n| `yum clean all` | Supprime tous les fichiers temporaires et les caches de YUM |\n| `yum check-update` | Vérifie si des mises à jour sont disponibles sans les installer |\n\n#### 📂 Gestion des dépôts (Repositories)\n\nYUM ne \"connaît\" pas les logiciels par magie. Il consulte des **dépôts** (serveurs distants).\n- Les fichiers de configuration des dépôts se trouvent dans : `/etc/yum.repos.d/`\n- Ils finissent par l'extension `.repo`.\n\n#### 📦 Les Groupes de paquets\n\nYUM permet d'installer des ensembles de logiciels thématiques d'un seul coup.\n- `yum grouplist` : Liste les groupes disponibles (ex: \"Serveur Web\", \"Outils de développement\").\n- `yum groupinstall \"Nom du Groupe\"` : Installe tous les paquets du groupe.\n\n> [!note] Remarque Sous les distributions modernes (RHEL 8+, Fedora), **YUM** a été remplacé par **DNF** (Dandified YUM), qui est plus rapide et plus fiable, mais la syntaxe des commandes reste identique.\n\n---\n---\n\n### C. Le gestionnaire DPKG\n\nDPKG est le gestionnaire de paquets de base des distributions **Debian** et ses dérivées (Ubuntu, Deepin, etc.). Il est chargé de la gestion des paquets au format `.deb`.\n\n**Commandes principales :**\n\n| Commande | Description |\n|---|---|\n| `dpkg -i paquet.deb` | Installer un package |\n| `dpkg -r paquet` | Supprimer un package |\n| `dpkg -L paquet` | Lister les fichiers installés par un package |\n| `dpkg -l` | Lister tous les packages installés |\n\n```bash\n# Exemple d'installation\ndpkg -i mysql.deb\n```\n\n> [!note] L'outil **Alien**\n> `alien` permet de convertir un package RPM en DPKG et vice versa.\n> ```bash\n> alien -d nom-paquet    # Convertir RPM → DEB\n> alien -r nom-paquet    # Convertir DEB → RPM\n> ```\n\n---\n\n### D. Le gestionnaire APT\n\n**APT (Advanced Package Tool)** est un gestionnaire de niveau supérieur qui s'appuie sur DPKG. Il résout automatiquement les **dépendances** entre paquets, contrairement à DPKG seul.\n\nLes dépôts (sources de paquets) sont configurés dans :\n\n**Commandes principales :**\n\n|Commande|Description|\n|---|---|\n|`apt-get install paquet`|Installer un package|\n|`apt-get remove paquet`|Supprimer un package|\n|`apt-get update`|Mettre à jour la liste des paquets disponibles|\n|`apt-get upgrade`|Mettre à jour tous les packages installés|\n|`apt-cache search mot-clé`|Rechercher un package par mot-clé|\n|`apt-cache show paquet`|Afficher les informations d'un package|\n\n```bash\n# Exemples\napt-cache search mysql\napt-get install mysql-server\n```\n\n> [!tip] APT vs DPKG\n> \n> - **DPKG** installe un fichier `.deb` local mais ne gère pas les dépendances\n> - **APT** télécharge automatiquement depuis les dépôts et résout toutes les dépendances\n\n\n_Fin du Chapitre I_", "size": 9826}, {"filename": "Chapitre II.md", "slug": "Chapitre II", "title": "Chapitre 3 : Les Systèmes d'Exploitation", "content": "# ICT 204 — Chapitre 3 : Les Systèmes d'Exploitation\n\n> **Tags :** #ict204 #os #systemes #classification\n\n---\n\n## I. Définition\n\nLe système d'exploitation est le logiciel de base qui permet :\n\n- De faire fonctionner un ordinateur\n- De servir d'intermédiaire entre l'utilisateur et la machine\n- De gérer les ressources matérielles et logicielles du PC\n\n---\n\n## II. Classification des systèmes d'exploitation\n\nLa classification repose sur plusieurs critères :\n\n- Le nombre d'utilisateurs\n- Le nombre de tâches\n- La localisation\n\n---\n\n### A. Selon le nombre d'utilisateurs\n\n#### 🔹 Systèmes mono-utilisateur\n\nPermet à **un seul utilisateur** d'accéder aux ressources du PC à un instant donné.\n\n**Caractéristiques :**\n- Un seul utilisateur à la fois\n- Gestion simplifiée\n- Sécurité limitée\n\n#### 🔹 Systèmes multi-utilisateurs\n\nPermet à **plusieurs utilisateurs** d'utiliser les ressources du même PC simultanément.\n\n**Caractéristiques :**\n- Gestion des comptes utilisateurs\n- Partage des ressources\n- Protection des données\n\n> **Exemples :** Windows Server, Linux Server, Windows 10\n\n---\n\n### B. Selon le nombre de tâches\n\n#### 🔹 Systèmes mono-tâche\n\nExécute **un seul programme** à la fois.\n\n> **Exemple :** MS-DOS\n\n#### 🔹 Systèmes multi-tâches\n\nExécute **plusieurs programmes simultanément**. Il en existe deux types :\n\n| Type                        | Fonctionnement                                                                |\n| --------------------------- | ----------------------------------------------------------------------------- |\n| **Multi-tâches coopératif** | Ce sont les programmes eux-mêmes qui libèrent le processeur                   |\n| **Multi-tâches préemptif**  | C'est le système d'exploitation qui contrôle et gère le partage du processeur |\n\n\n\n---\n\n## Chapitre : Notion de Processus\n\n### I. Définition d'un processus\n\nUn **processus** est un programme en cours d'exécution.\n\n**Différence entre un programme et un processus :**\n\n| | Programme | Processus |\n|---|---|---|\n| **Nature** | Entité passive, statique | Entité active, dynamique |\n| **Localisation** | Sur le disque | Exécuté en RAM |\n| **Définition** | Ensemble d'instructions | Programme en fonctionnement |\n\n---\n\n### II. Caractéristiques d'un processus\n\nChaque processus possède :\n\n- Un identifiant appelé **PID** (Process Identifier)\n- Un **état** : prêt à l'exécution, bloqué ou terminé\n- Une **priorité** : indique l'importance d'un processus par rapport aux autres\n- Un **espace mémoire** : chaque processus dispose de sa propre mémoire\n- Des **ressources** : fichiers, périphériques, etc., qui lui sont alloués\n\n---\n\n### III. Structure d'un processus\n\nUn processus est constitué de plusieurs parties :\n\n- **Le segment de code** : contient les instructions du programme\n- **Le segment de données** : contient les variables globales et statiques\n- **La pile (stack)** : contient les variables locales et les adresses de retour\n- **Le tas (heap)** : zone de mémoire allouée dynamiquement durant l'exécution\n- **Les registres CPU** : contiennent les valeurs en cours de traitement par le processeur\n- **Le compteur ordinal (Program Counter)** : indique l'adresse de la prochaine instruction à exécuter\n\n---\n\n### IV. Les états d'un processus\n\n| État | Description |\n|---|---|\n| **Nouveau (New)** | Le processus vient d'être créé |\n| **Prêt (Ready)** | Le processus attend que le processeur soit disponible |\n| **En exécution (Running)** | Le processus est en cours de traitement par le CPU |\n| **Bloqué (Waiting)** | Le processus attend une ressource (E/S, par exemple) |\n| **Terminé (Terminated)** | Le processus a achevé son exécution |\n\n---\n\n### V. Étude du PCB (Process Control Block)\n\nLe **PCB** (Process Control Block) est une structure de données utilisée par le système d'exploitation pour gérer un processus. Chaque processus possède son propre PCB.\n\n**Le PCB contient :**\n\n- L'**ID** du processus (PID)\n- L'**état** du processus\n- La **priorité**\n- Les **registres CPU**\n- L'**adresse mémoire** utilisée\n- Les **informations d'entrées/sorties**\n\n#### 🔹 Rôle du PCB\n\n- Permet la **gestion des processus**\n- Permet le **changement de contexte** (context switch)\n- Permet l'**ordonnancement** (scheduling) des processus\n", "size": 4212}, {"filename": "Chapitre III.md", "slug": "Chapitre III", "title": "Chapitre III", "content": "CHAP3: LIGNE DE COMMENDE\n\n## A- BASH\n### 1- Role \nc'est l'interface entre l'utilisateur et le S.E , le shell est ainsi chargé de faire lintermediaire  , entre le SE et le user grace aux lignes de cmmende saisient par ce dernier , son role consiste ainsi a lire la ligne de commande interpreter sa significatiion , executer la comande puis retourner les resultats sur les sortis , est donc un fichier executable , de les transmetre au systeme et de retourner le resultat . Il en existe pluissieurs donc plusieurs on peut citer : bash , sh, tcsh, zsh etc . \nChaque  utilisateur possede un shell par defaut , qui sera lance a louverture dune invente de commende \n\n### 2- L'invie de commande \n\n\nle shell atends des entrés au claviers , sur une ligne appellé linvete de commande ou *prompt* , un curseur qui peut etre representé par un triange fixe , clignatant indique la posision actuel de votre saisis. linviete fourni les infos dans le terminal et votre positon des les fichiers ", "size": 978}, {"filename": "Chapitre IV.md", "slug": "Chapitre IV", "title": "CHAPITRE : LES RESSOURCES", "content": "# CHAPITRE : LES RESSOURCES \n\nUne ressource est une entité materille et logicielle dont a basoin les processuces pour s'executer \n\ncomme ressource , on peut citer :\n - les processeur \n - la RAM\nLes ressources logicielles \n- les varriables \n\npour exploiter la ressource , le processuce passe par trois grandes phases : \n- le processuce solicite la ressource \n- utilise la ressouce \n- liberère la ressource \n\nune ressource est dite critique , lorsque des acces concurants a cette ressource peuvent mener a un etat incoherent \n\n\n### NOTION DE CONCURENCE \n\non parle de situation de concurance ou de competition pour decrire un situation donc l'issue depant de lodre dans lequel les operations sont effectué.\nUne section critique est une section du programme manipulant la ressource critique\n\nPour qu'une situation de concurance ne mene pas a une situation de il faut :\n- interdire les processuces de lire ou d'ecrire ou lire  les ressources partagés au mm moment \n- les", "size": 965}, {"filename": "ICT204.md", "slug": "ICT204", "title": "Systèmes d'exploitation", "content": "# ICT204 — Systèmes d'exploitation\n> Professeur : MASSOUD | Semestre 2 | 2025-2026\n\n## 📌 Informations générales\n- Crédit : \n- Objectif : \n\n## 📚 Séances de cours\n\n### Séance 1 — \n**Date :** \n**Thème :**\n\n#### Notes\n\n\n#### Questions à poser\n\n\n#### À réviser\n\n---", "size": 260}]}, {"code": "ICT206", "title": "Nom du cours", "prof": "KUTCHE", "level": "L2", "notes_count": 1, "notes": [{"filename": "ICT206.md", "slug": "ICT206", "title": "Nom du cours", "content": "# ICT206 — Nom du cours\n> Professeur : KUTCHE | Semestre 2 | 2025-2026\n\n## 📌 Informations générales\n- Crédit : \n- Objectif : \n\n## 📚 Séances de cours\n\n### Séance 1 — \n**Date :** \n**Thème :**\n\n#### Notes\n\n\n#### Questions à poser\n\n\n#### À réviser\n\n---", "size": 248}]}, {"code": "ICT208", "title": "Nom du cours", "prof": "LONTCHI", "level": "L2", "notes_count": 5, "notes": [{"filename": "Chapitre I.md", "slug": "Chapitre I", "title": "Architecture des Ordinateurs", "content": "# ICT208 — Architecture des Ordinateurs\n## Chapitre 1 : Étude des composants de l'ordinateur\n\n> **Professeur :** LONTCHI | **Semestre 2** | 2025-2026\n\n---\n\n## 🎯 Objectifs du chapitre\n\nÀ la fin de cette leçon, l'étudiant doit être capable de :\n- Rappeler en quelques lignes l'historique des ordinateurs\n- Étudier les composants de l'ordinateur *(cas du microprocesseur)*\n\n---\n\n## I — Historique\n\nL'évolution des ordinateurs peut être subdivisée en **3 grandes époques** :\n\n| Époque | Nom | Caractéristiques |\n|--------|-----|-----------------|\n| 1ère | Époque mécanique | Machines entièrement mécaniques |\n| 2ème | Époque électro-mécanique | Machines analogiques et numériques |\n| 3ème | Époque électronique | Apparition des générations de machines |\n\n> C'est dans la **3ème époque** que l'on parle de générations de machines.\n\n---\n\n### Les générations de machines\n\n#### 1ère génération — Tubes électroniques *(tubes à vide)*\n- **Inconvénients :** encombrement, mauvaise fiabilité, grande consommation d'énergie\n\n#### 2ème génération — Semi-conducteurs *(diodes, transistors...)*\n- **Inconvénients :** coût élevé, performances limitées, excès de chaleur\n\n#### 3ème génération — Circuits imprimés\n- Miniaturisation des composants, meilleure fiabilité\n\n#### 4ème génération — Microprocesseurs / Micro-informatique\n- Apparition de la micro-informatique grand public\n\n> **Conclusion :** L'apport d'une génération par rapport à la précédente\n> est toujours **l'amélioration des performances**.\n\n---\n\n## II — Étude du microprocesseur\n\n### Définition\n\nUn **microprocesseur** est un circuit intégré complexe, caractérisé par\nune très grande intégration et doté des facultés d'interprétation et\nd'exécution des instructions d'un programme.\n\n### Rôle\n\nIl est chargé d'organiser les tâches précisées par le programme.\nIl est conçu autour de **deux éléments principaux** :\n\n| Élément | Rôle |\n|---------|------|\n| **Unité de commande** | Séquence et contrôle l'exécution des instructions |\n| **Unité de traitement** | Associée à des registres, elle traite les données |\n\n---\n\n### A — L'unité de commande\n\n*Aussi appelée : unité de contrôle*\n\nElle assure les fonctions suivantes :\n\n1. **Séquencer** le déroulement des instructions\n2. **Rechercher** en mémoire les instructions à exécuter\n3. **Décoder** les instructions *(toute instruction est codée en binaire)*\n4. **Exécuter** l'instruction décodée\n5. **Préparer** l'instruction suivante\n6. **Le compteur de programme** encore appelé *compteur ordinal*  (**CO**) , IL contieent l'adresse de la prochaine instruction \n7. Le registre de traitement , il contient \n### B — L'unité de traitement\n\nC'est le **cœur du microprocesseur**. Elle regroupe les circuits qui\nassurent les traitements nécessaires à l'exécution des instructions.\n\nElle est composée de **3 principales unités d'exécution** :\n\n---\n\n#### 1. UAL — Unité Arithmétique et Logique\n\nC'est le composant qui effectue tous les **calculs** du processeur.\n\nElle est composée de circuits logiques tels que :\n- Les **additionneurs** *(addition binaire)*\n- Les **soustracteurs** *(soustraction binaire)*\n- Les **comparateurs logiques** *(comparaison de valeurs)*\n\nCes circuits logiques ont pour rôle d'effectuer :\n\n| Type d'opération | Exemples |\n|-----------------|---------|\n| **Opérations arithmétiques** | Addition, soustraction, multiplication, division |\n| **Opérations logiques** | ET, OU, NON, XOR *(les portes logiques vues au chapitre 0 !)* |\n| **Opérations de comparaison** | Égalité, supériorité, infériorité |\n\n> 💡 **Lien avec le cours précédent :** Les circuits de l'UAL sont\n> construits à partir des portes logiques étudiées au rappel 0 !\n\n---\n\n#### 2. UFP — Unité de calcul en Virgule Flottante\n*(aussi appelée FPU — Floating Point Unit)*\n\nElle est spécialisée dans le **traitement des nombres décimaux**\n*(nombres à virgule)*, que les processeurs représentent en virgule\nflottante selon la norme IEEE 754.\n\nElle est utilisée notamment pour :\n- Les calculs scientifiques\n- Le rendu graphique 3D\n- Le traitement audio et vidéo\n\n---\n\n#### 3. Les Registres\n\nCe sont de petites **mémoires internes** au microprocesseur, très\nrapides, chargées de stocker temporairement les données en cours\nde traitement.\n\n| Type de registre | Rôle |\n|-----------------|------|\n| **Registre accumulateur** | Stocke les résultats intermédiaires de l'UAL |\n| **Compteur ordinal (PC)** | Contient l'adresse de la prochaine instruction |\n| **Registre d'instruction (RI)** | Contient l'instruction en cours d'exécution |\n| **Registre d'état** | Indique l'état du processeur après une opération |\n\n---\n\n> ⚠️ **Note :** La suite de ce cours sera complétée à la prochaine\n> séance. Penser à demander au professeur de reprendre à partir\n> de l'unité de calcul en virgule flottante.\n\n---\n\n## 📚 À réviser — Chapitre 1 complet\n\n- [ ] Connaître les 3 époques et les 4 générations\n- [ ] Définir le microprocesseur\n- [ ] Distinguer unité de commande et unité de traitement\n- [ ] Citer les 3 unités d'exécution de l'unité de traitement\n- [ ] Expliquer le rôle de l'UAL et ses types d'opérations\n- [ ] Comprendre le rôle des registres\n\n## 🔗 Liens\n[[ICT208]] | [[ICT208-Chapitre1]]\n---\n\n## 📚 À réviser\n- [ ] Connaître les 3 époques et les 4 générations par cœur\n- [ ] Savoir définir un microprocesseur\n- [ ] Distinguer unité de commande et unité de traitement\n- [ ] Comprendre le cycle : chercher → décoder → exécuter\n\n## 🔗 Liens\n[[ICT208]]", "size": 5407}, {"filename": "Chapitre II.md", "slug": "Chapitre II", "title": "Architecture des Ordinateurs", "content": "# ICT208 — Architecture des Ordinateurs\n## Chapitre 2 : Notion d'instruction\n\n> **Professeur :** LONTCHI | **Semestre 2** | 2025-2026\n\n---\n\n## 🎯 Objectifs du chapitre\n\nÀ la fin de cette leçon, l'étudiant doit être capable de :\n- Définir une instruction\n- Comprendre le mécanisme de traitement d'une instruction par le microprocesseur\n- Apprécier le rôle des registres\n\n---\n\n## I — Codage d'une instruction\n\nLes instructions et les opérandes sont stockés en mémoire.\nUne instruction est découpée en **deux grandes parties** :\n\n```\n┌─────────────────────┬──────────────────────┐\n│   Code opération    │    Champ opérande     │\n│  (type d'opération) │ (donnée ou adresse)   │\n└─────────────────────┴──────────────────────┘\n```\n\n| Partie | Contenu | Rôle |\n|--------|---------|------|\n| **Code opération** | Le type d'opération à effectuer | Ex : ADD, SUB, MOV, JMP |\n| **Champ opérande** | La donnée elle-même ou l'adresse de la donnée | Ce sur quoi l'opération agit |\n\n---\n\n## II — Machines à 1, 2 et 3 adresses\n\nLe nombre d'adresses dans une instruction détermine le **format\nd'instruction** de l'architecture du processeur.\n\n---\n\n### 1. Machine à 3 adresses\n\n```\nINSTRUCTION  Opérande1  Opérande2  Résultat\n    ADD          A          B          C       → C = A + B\n```\n\nPour chaque instruction, on précise :\n- L'adresse du **1er opérande**\n- L'adresse du **2ème opérande**\n- L'adresse où stocker le **résultat**\n\n**✅ Avantage :** Les opérandes originaux ne sont pas écrasés\n**❌ Limite :** Instructions longues, plus d'espace mémoire utilisé\n\n---\n\n### 2. Machine à 2 adresses\n\n```\nINSTRUCTION  Opérande1  Opérande2\n    ADD          A          B       → A = A + B\n```\n\nPour chaque instruction, on précise :\n- L'adresse du **1er opérande**\n- L'adresse du **2ème opérande**\n\nLe résultat est implicitement stocké à l'adresse du **1er opérande**\n*(qui est donc écrasé)*\n\n**✅ Avantage :** Instructions plus courtes qu'avec 3 adresses\n**❌ Limite :** Le 1er opérande est perdu *(écrasé par le résultat)*\n\n---\n\n### 3. Machine à 1 adresse\n\n```\nINSTRUCTION  Opérande2\n    ADD          B       → Accumulateur = Accumulateur + B\n```\n\nOn précise uniquement l'adresse du **2ème opérande**.\nLe 1er opérande existe déjà dans le **registre accumulateur**.\n\n**✅ Avantage :** Instructions très courtes\n**❌ Limite :** Oblige à gérer manuellement le contenu de l'accumulateur\n\n---\n\n## III — Mécanismes d'adressage\n\nL'adressage désigne la **manière dont le processeur accède aux opérandes**\nen mémoire. On distingue 4 modes principaux :\n\n---\n\n### 1. Adressage immédiat\n\n> La valeur de l'opérande est **directement contenue** dans l'instruction.\n> Le processeur n'a pas besoin d'aller chercher en mémoire.\n\n```\nADD  5        → on ajoute directement la valeur 5\n```\n\n**✅ Avantage :** Très rapide *(pas d'accès mémoire supplémentaire)*\n**❌ Limite :** La valeur est fixe, non modifiable\n\n---\n\n### 2. Adressage direct\n\n> Le champ opérande contient **l'adresse de la donnée** en mémoire.\n> Le processeur va chercher la donnée à cette adresse.\n\n```\nADD  [1000]   → on ajoute la valeur stockée à l'adresse mémoire 1000\n```\n\n**✅ Avantage :** Simple à comprendre et à mettre en œuvre\n**❌ Limite :** Un seul accès mémoire supplémentaire nécessaire\n\n---\n\n### 3. Adressage indirect\n\n> Le champ opérande contient **l'adresse d'une adresse**.\n> Le processeur fait deux accès mémoire : d'abord pour trouver\n> l'adresse réelle, ensuite pour lire la donnée.\n\n```\nADD  [1000]   → l'adresse 1000 contient 2000\n              → la donnée est à l'adresse 2000\n```\n\n**✅ Avantage :** Très flexible, utile pour les tableaux et pointeurs\n**❌ Limite :** Deux accès mémoire = plus lent\n\n---\n\n### 4. Adressage relatif\n\n> L'adresse effective de l'opérande est calculée **relativement à une\n> adresse de base** (souvent le compteur ordinal).\n> Pour retrouver une donnée, on part d'une référence et on ajoute\n> ou soustrait un déplacement pour atteindre la valeur exacte.\n\n```\nADD  Base + 4   → la donnée est à 4 cases après l'adresse de base\n```\n\n**✅ Avantage :** Permet d'écrire des programmes indépendants de leur\nposition en mémoire *(code relocalisable)*\n**❌ Limite :** Un calcul d'adresse supplémentaire à effectuer\n\n---\n\n### Récapitulatif des modes d'adressage\n\n| Mode | Ce que contient le champ opérande | Nb d'accès mémoire |\n|------|----------------------------------|-------------------|\n| **Immédiat** | La valeur elle-même | 0 |\n| **Direct** | L'adresse de la donnée | 1 |\n| **Indirect** | L'adresse de l'adresse de la donnée | 2 |\n| **Relatif** | Un déplacement par rapport à une base | 1 + calcul |\n\n---\n\n## IV — Cycle de traitement d'une instruction\n\n> ⚠️ Partie complétée — à vérifier avec LONTCHI à la prochaine séance.\n\nLe microprocesseur traite chaque instruction selon un cycle fixe\nappelé **cycle instruction** ou **cycle fetch-decode-execute**,\ncomposé de **3 phases** :\n\n---\n\n### Phase 1 — Recherche *(Fetch)*\n\n1. Le **compteur ordinal (PC)** contient l'adresse de la prochaine instruction\n2. Le processeur va chercher l'instruction en mémoire à cette adresse\n3. L'instruction est chargée dans le **registre d'instruction (RI)**\n4. Le PC est automatiquement incrémenté pour pointer vers l'instruction suivante\n\n---\n\n### Phase 2 — Décodage *(Decode)*\n\n1. L'**unité de commande** lit le contenu du registre d'instruction\n2. Elle décode le **code opération** pour identifier le type d'opération\n3. Elle identifie les opérandes nécessaires et leur mode d'adressage\n4. Elle prépare les signaux de contrôle pour l'unité de traitement\n\n---\n\n### Phase 3 — Exécution *(Execute)*\n\n1. L'**UAL** reçoit les opérandes et effectue l'opération\n2. Le résultat est stocké dans un registre ou en mémoire\n3. Le **registre d'état** est mis à jour *(overflow, zéro, négatif...)*\n4. Le cycle recommence avec l'instruction suivante\n\n```\n┌─────────┐     ┌─────────┐     ┌───────────┐\n│  FETCH  │────▶│ DECODE  │────▶│  EXECUTE  │\n│Chercher │     │Décoder  │     │ Exécuter  │\n└─────────┘     └─────────┘     └───────────┘\n     ▲                                │\n     └────────────────────────────────┘\n              Cycle suivant\n```\n\n### Rôle des registres dans le cycle\n\n| Registre | Rôle dans le cycle |\n|----------|--------------------|\n| **PC** *(Compteur ordinal)* | Pointe vers la prochaine instruction |\n| **RI** *(Registre instruction)* | Contient l'instruction en cours |\n| **Accumulateur** | Stocke les opérandes et résultats de l'UAL |\n| **Registre d'état** | Indique le résultat de la dernière opération |\n\n---\n\n\n### //LA LOI DE MOORE\n\n*Le nombre de transitors sur une pusse , double tout les 18 mois*\nle bus est une serie de fils ou de lignes de communication electriques qui permenttent le transport des donneées ou des signaux entre les differents composants du systeme informatique . On peut citer :\n- **le bus de controle**: il a poor role de transporter les signaiux de controle qui coordonne les differentes operations enre les differents operations\n- **le bus d'adresse**: il a pour role de transporter les adresse memoire \n- **le bus de donnée :** il a pour role de transporter les donnée entre les differents composants  \n\n## 📚 À réviser\n\n- [ ] Connaître les 2 parties d'une instruction *(code op + opérande)*\n- [ ] Distinguer machines à 1, 2 et 3 adresses avec des exemples\n- [ ] Connaître les 4 modes d'adressage et leurs différences\n- [ ] Savoir décrire les 3 phases du cycle Fetch-Decode-Execute\n- [ ] Associer chaque registre à son rôle dans le cycle\n\n## 🔗 Liens\n[[ICT208]] | [[ICT208-Chapitre1]]", "size": 7468}, {"filename": "Chapitre III.md", "slug": "Chapitre III", "title": "Chapitre III", "content": "\n\n\n\n\n\n\nLA memoire vive constitue la memooire centrale encore applé memoire principal. Elle reprente , lespace de travaille entre de la machine , donc l'organe principale de rangement des infos par le microprocesseur.\nRemarque: dans la machine , pour executer un programme il faur le charger dans la RAM\n\nLES CARRACTERISTIQUE DUNE RAM \n\n- Sa capacité est limité\n- le temps d'acces est rapide\n\n\nETUDE DUNE RAM\non distingue pluisieurs famille de ram , qui peuvent etre classer selaon la technique de point memoire: \n- la SRAM: elle est carracterisé(capacité faible , cout elevé , consome trop denergie ), les avantages (tres rapide, temps dacces constant, cout cher, ne nessesite pas un refraichissement constant )\n- la DRAM: les carracteristiques (dynamique , vitesse moyenne , moins cher que la SRAM, consamation moderée ) avantages (moins chers , nessesite un rafraichissement periodique )\n- la SDRAM: les carracterestiques( synchroniser avec l'horloge du processeur, plus rapide que la Dram classique , fonctione par cycle synchrone )\n- la DDR: explique les generations et donne tout les info necessaire\n- les LPDDR: fait de mm \n- les VRAM: specialisé pour laffichage decran  bref complete\n- la ECCRAM:  detecter est corriger  les erreurs \n\n**NB** : les techonologies pour construire les memoires vives statiques sont : TTL, CMOS", "size": 1330}, {"filename": "ICT208.md", "slug": "ICT208", "title": "Nom du cours", "content": "# ICT208 — Nom du cours\n> Professeur : LONTCHI | Semestre 2 | 2025-2026\n\n## 📌 Informations générales\n- Crédit : \n- Objectif : \n\n## 📚 Séances de cours\n\n### Séance 1 — \n**Date :** \n**Thème :**\n\n#### Notes\n\n\n#### Questions à poser\n\n\n#### À réviser\n\n---", "size": 249}, {"filename": "Rappel 0.md", "slug": "Rappel 0", "title": "Architecture des Ordinateurs", "content": "# ICT208 — Architecture des Ordinateurs\n> Professeur : LONTCHI | Séance 1 | 14/04/2026 | 11h30 - 14h30\n\n## 🎯 Objectif du jour\nRappel 0 — Les portes logiques : base du fonctionnement de tout ordinateur\n\n---\n\n## ✏️ Cours — Les Portes Logiques\n\n### 1. Introduction\nUn ordinateur ne comprend que **2 états** :\n- `0` → tension basse (faux / FALSE)\n- `1` → tension haute (vrai / TRUE)\n\nLes **portes logiques** sont des circuits électroniques qui effectuent\ndes opérations sur ces 0 et 1.\nElles sont la **brique de base** de tout processeur.\n\n---\n\n### 2. Les 7 portes logiques fondamentales\n\n#### 🔵 Porte NOT (NON)\n- **Symbole :** ¬A ou A'\n- **Rôle :** Inverse l'entrée\n- **Table de vérité :**\n\n| A | Sortie (¬A) |\n|---|-------------|\n| 0 | 1           |\n| 1 | 0           |\n\n---\n\n#### 🔵 Porte AND (ET)\n- **Symbole :** A · B ou A AND B\n- **Rôle :** Sortie = 1 seulement si **toutes** les entrées = 1\n- **Table de vérité :**\n\n| A | B | Sortie (A·B) |\n|---|---|--------------|\n| 0 | 0 | 0            |\n| 0 | 1 | 0            |\n| 1 | 0 | 0            |\n| 1 | 1 | 1            |\n\n---\n\n#### 🔵 Porte OR (OU)\n- **Symbole :** A + B ou A OR B\n- **Rôle :** Sortie = 1 si **au moins une** entrée = 1\n- **Table de vérité :**\n\n| A | B | Sortie (A+B) |\n|---|---|--------------|\n| 0 | 0 | 0            |\n| 0 | 1 | 1            |\n| 1 | 0 | 1            |\n| 1 | 1 | 1            |\n\n---\n\n#### 🔴 Porte NAND (NON-ET)\n- **Symbole :** ¬(A · B)\n- **Rôle :** Inverse du AND — Sortie = 0 seulement si toutes les entrées = 1\n- **Importance :** Porte **universelle** — on peut construire toutes les autres avec elle\n- **Table de vérité :**\n\n| A | B | Sortie |\n|---|---|--------|\n| 0 | 0 | 1      |\n| 0 | 1 | 1      |\n| 1 | 0 | 1      |\n| 1 | 1 | 0      |\n\n---\n\n#### 🔴 Porte NOR (NON-OU)\n- **Symbole :** ¬(A + B)\n- **Rôle :** Inverse du OR — Sortie = 1 seulement si toutes les entrées = 0\n- **Importance :** Aussi une porte **universelle**\n- **Table de vérité :**\n\n| A | B | Sortie |\n|---|---|--------|\n| 0 | 0 | 1      |\n| 0 | 1 | 0      |\n| 1 | 0 | 0      |\n| 1 | 1 | 0      |\n\n---\n\n#### 🟢 Porte XOR (OU exclusif)\n- **Symbole :** A ⊕ B\n- **Rôle :** Sortie = 1 si les entrées sont **différentes**\n- **Utilisation :** Addition binaire, détection d'erreurs\n- **Table de vérité :**\n\n| A | B | Sortie (A⊕B) |\n|---|---|--------------|\n| 0 | 0 | 0            |\n| 0 | 1 | 1            |\n| 1 | 0 | 1            |\n| 1 | 1 | 0            |\n\n---\n\n#### 🟢 Porte XNOR (OU exclusif inversé)\n- **Symbole :** ¬(A ⊕ B)\n- **Rôle :** Sortie = 1 si les entrées sont **identiques**\n- **Table de vérité :**\n\n| A | B | Sortie |\n|---|---|--------|\n| 0 | 0 | 1      |\n| 0 | 1 | 0      |\n| 1 | 0 | 0      |\n| 1 | 1 | 1      |\n\n---\n\n### 3. Résumé — Mémo rapide\n\n| Porte | Symbole | Sortie = 1 quand... |\n|-------|---------|---------------------|\n| NOT   | ¬A      | A = 0 |\n| AND   | A · B   | A=1 ET B=1 |\n| OR    | A + B   | A=1 OU B=1 |\n| NAND  | ¬(A·B)  | PAS (A=1 ET B=1) |\n| NOR   | ¬(A+B)  | A=0 ET B=0 |\n| XOR   | A ⊕ B   | A ≠ B |\n| XNOR  | ¬(A⊕B)  | A = B |\n\n---\n\n### 4. Combinaison de portes — Exemple\n\nExpression : **S = (A AND B) OR (NOT C)**\n\n- Si A=1, B=1, C=0 → A·B = 1, ¬C = 1 → S = 1 OR 1 = **1**\n- Si A=0, B=1, C=1 → A·B = 0, ¬C = 0 → S = 0 OR 0 = **0**\n\n---\n\n## ❓ Questions à creuser\n- Comment construire une porte AND uniquement avec des NAND ?\n- Qu'est-ce qu'un additionneur 1 bit construit avec des XOR ?\n\n## 📚 À réviser avant la prochaine séance\n- Mémoriser les 7 tables de vérité\n- Savoir reconnaître chaque porte à partir de son symbole\n- Exercice : construire NOT, AND, OR uniquement avec des portes NAND\n\n## 🔗 Liens\n[[ICT208]]\n\n\n\n\n\n\n![[Pasted image 20260413030024.png]]", "size": 3635}]}, {"code": "ICT210", "title": "Bases de donnees", "prof": "SEVANY", "level": "L2", "notes_count": 1, "notes": [{"filename": "ICT210.md", "slug": "ICT210", "title": "Bases de donnees", "content": "# ICT210 — Bases de donnees\n> Professeur : SEVANY | Semestre 2 | 2025-2026\n\n## 📌 Informations générales\n- Crédit : \n- Objectif : \n\n## 📚 Séances de cours\n\n### Séance 1 — \n**Date :** \n**Thème :**\n\n#### Notes\n\n\n#### Questions à poser\n\n\n#### À réviser\n\n---", "size": 252}]}, {"code": "ICT214", "title": "Nom du cours", "prof": "EKONO", "level": "L2", "notes_count": 1, "notes": [{"filename": "ICT214.md", "slug": "ICT214", "title": "Nom du cours", "content": "# ICT214 — Nom du cours\n> Professeur : EKONO | Semestre 2 | 2025-2026\n\n## 📌 Informations générales\n- Crédit : \n- Objectif : \n\n## 📚 Séances de cours\n\n### Séance 1 — \n**Date :** \n**Thème :**\n\n#### Notes\n\n\n#### Questions à poser\n\n\n#### À réviser\n\n---", "size": 247}]}, {"code": "ICT216", "title": "Nom du cours", "prof": "TAMO", "level": "L2", "notes_count": 1, "notes": [{"filename": "ICT216.md", "slug": "ICT216", "title": "Nom du cours", "content": "# ICT216 — Nom du cours\n> Professeur : TAMO | Semestre 2 | 2025-2026\n\n## 📌 Informations générales\n- Crédit : \n- Objectif : \n\n## 📚 Séances de cours\n\n### Séance 1 — \n**Date :** \n**Thème :**\n\n#### Notes\n\n\n#### Questions à poser\n\n\n#### À réviser\n\n---", "size": 246}]}, {"code": "ICT218", "title": "Développement d'Applications Mobiles", "prof": "", "level": "L2", "notes_count": 3, "notes": [{"filename": "CHAPITRE I.md", "slug": "CHAPITRE I", "title": "Développement Mobile", "content": "# ICT218 — Développement Mobile\n## Chapitre 1 : Appareils mobiles et écosystèmes\n\n> **Professeur :** NKOUANDOU | **Semestre 2** | 2025-2026\n\n---\n\n## 🎯 Objectif du chapitre\n\nComprendre les appareils mobiles revient à comprendre :\n- Leur système d'exploitation *(OS)*\n- Les types d'applications\n- Les grandes tendances du développement mobile moderne\n\n---\n\n## I — Définitions clés\n\n| Terme | Définition |\n|-------|-----------|\n| **Appareil mobile** | Dispositif informatique portatif, utilisable de manière autonome lors d'un déplacement |\n| **Application mobile** | Logiciel conçu pour s'exécuter sur un système d'exploitation mobile |\n| **OS mobile** | Système d'exploitation optimisé pour les contraintes mobiles *(batterie limitée, mémoire réduite, connectivité cellulaire, interface tactile)* |\n| **Écosystème mobile** | Ensemble formé par les appareils, les OS, les applications, les stores, les API et les services cloud qui interagissent pour offrir une expérience fluide et cohérente |\n\n---\n\n## II — Types d'applications mobiles\n\nIl existe **3 types** d'applications mobiles :\n\n---\n\n### 1. Applications natives\n\n> Développées spécifiquement pour un OS donné *(Android ou iOS)*\n\n| | |\n|--|--|\n| **Langage Android** | Java / Kotlin |\n| **Langage iOS** | Swift / Objective-C |\n\n** Avantages :**\n- Meilleures performances\n- Accès complet aux fonctionnalités du matériel *(GPS, caméra, capteurs)*\n- Expérience utilisateur optimale\n\n**Limites :**\n- Code non réutilisable entre Android et iOS\n- Coût de développement élevé *(deux équipes nécessaires)*\n\n---\n\n### 2. Applications hybrides\n\n> Une seule base de code, déployée sur plusieurs plateformes\n\n** Avantages :**\n- Code partagé entre Android et iOS\n- Développement plus rapide et moins coûteux\n- Accès aux fonctionnalités natives via des plugins\n\n** Limites :**\n- Performances inférieures aux applications natives\n- Expérience utilisateur parfois moins fluide\n\n---\n\n### 3. Applications web *(Progressive Web Apps — PWA)*\n\n> Sites web accessibles depuis un navigateur mobile, avec un comportement\n> similaire à une application\n\n** Avantages :**\n- Pas d'installation requise\n- Compatible avec tous les appareils\n- Mise à jour instantanée\n\n** Limites :**\n- Accès limité aux fonctionnalités matérielles\n- Moins performantes que les apps natives ou hybrides\n- Nécessite une connexion internet *(sauf PWA avancées)*\n\n---\n\n## III — Frameworks de développement hybride\n\n| Framework | Langage | Éditeur | Points forts |\n|-----------|---------|---------|-------------|\n| **Flutter** | Dart | Google | Performances proches du natif, UI très soignée |\n| **React Native** | JavaScript / TypeScript | Meta *(Facebook)* | Grande communauté, proche de React web |\n| **Ionic** | HTML / CSS / JS | Ionic Team | Basé sur les technologies web, facile à prendre en main |\n\n> 💡 **À retenir :** React Native est particulièrement pertinent si\n> tu connais déjà React — la logique est très similaire.\n\n---\n\n\n\n## 📚 À réviser\n\n- [ ] Connaître les 4 définitions clés par cœur\n- [ ] Savoir distinguer les 3 types d'applications avec avantages et limites\n- [ ] Associer chaque framework à son langage\n- [ ] Savoir expliquer pourquoi choisir hybride plutôt que natif\n\n## 🔗 Liens\n[[ICT218]]", "size": 3212}, {"filename": "ICT218 - Module 2 - Environnement et Outils.md", "slug": "ICT218 - Module 2 - Environnement et Outils", "title": "ICT218 - Module 2 : Environnement et Outils de Développement", "content": "# ICT218 - Module 2 : Environnement et Outils de Développement\n\n## 🛠️ Le SDK Flutter\nLe SDK (Software Development Kit) comprend :\n- **Framework Flutter** : Bibliothèque de widgets (Material/Cupertino).\n- **Dart SDK** : Langage de programmation.\n- **CLI Flutter** : Outil en ligne de commande.\n- **Flutter Doctor** : Outil de diagnostic.\n- **DevTools** : Débogage et profilage.\n\n## 🚀 Commandes Essentielles (CLI)\n| Commande | Rôle |\n| --- | --- |\n| `flutter doctor` | Vérifie l'état de l'installation |\n| `flutter create <nom>` | Crée un nouveau projet |\n| `flutter run` | Lance l'app (Hot Reload actif avec 'r') |\n| `flutter build apk` | Génère l'APK de production |\n| `flutter pub get` | Télécharge les dépendances (pubspec.yaml) |\n| `flutter clean` | Nettoie les caches de build |\n| `flutter devices` | Liste les appareils connectés |\n\n## 🩺 Diagnostic : Flutter Doctor\n- **Erreur Licences** : `flutter doctor --android-licenses`\n- **SDK manquant** : `flutter config --android-sdk <chemin>`\n- **Mode Verbeux** : `flutter doctor -v` (indispensable pour le débogage)\n\n## 📁 Structure d'un Projet\n- `lib/` : Code source Dart (**main.dart**).\n- `pubspec.yaml` : Configuration et dépendances.\n- `android/` / `ios/` : Projets natifs.\n- `test/` : Tests unitaires.\n\n## 💡 Astuces de Productivité\n- **r** : Hot Reload (mise à jour instantanée du code).\n- **R** : Hot Restart (redémarrage complet de l'app).\n- **Lancer un émulateur** : `flutter emulators --launch <id>`\n\n---\n#Cours #ICT218 #Flutter #Installation", "size": 1501}, {"filename": "ICT218.md", "slug": "ICT218", "title": "Développement d'Applications Mobiles", "content": "# ICT218 — Développement d'Applications Mobiles\n> **Enseignant** : NKOUANDOU | **Année** : 2025-2026 | **Niveau** : Licence 2 Informatique\n\n## 🗺️ Sommaire du Cours\n- [[ICT218 - Module 2 - Environnement et Outils]]\n- [ ] Module 3 - Premier projet Flutter (Structure, Widgets, Hot Reload)\n- [ ] Module 4 - Gestion d'état (Riverpod)\n- [ ] Module 5 - API & Données (Dio, JSON, GraphQL)\n- [ ] Module 6 - Firebase & Cloud Services\n- [ ] Module 7 - Composants Natifs (GPS, Caméra, Wi-Fi)\n\n## 🎯 Objectifs de Maîtrise\n- **Framework** : Flutter & Dart.\n- **State Management** : Riverpod (Provider, StateNotifier, FutureProvider).\n- **Network** : Dio, Sérialisation JSON, GraphQL.\n- **Backend** : Firebase (Firestore, Cloud Messaging).\n- **Hardware** : Caméra, GPS, Connectivité.\n\n## 📅 Tâches & Exercices\n- [ ] Exercice d'installation : `flutter doctor -v` sans erreur.\n- [ ] Premier projet : `td2_<nom>`.\n- [ ] Build Release : Générer un APK de production.\n\n---\n#Notes #Flutter #ICT218 #MobileDev", "size": 986}]}], "timetables": [{"id": "EDT-S1", "title": "Semestre 1 | ICT4D-ICTL3", "content": "# 📅 Emploi du Temps — Semestre 1 | ICT4D-ICTL3\n> Salle : **S107** | Année académique : **2026-2027**\n\n![[EDT-ICTL3-S1.png]]\n\n---\n\n## 🕗 8h00 – 11h00\n\n| Jour | Cours / Matière | Groupe | Salle |\n| :--- | :--- | :--- | :--- |\n| **Lundi** | [[ENG303]] / [[FRA303]] | G1 | S107 |\n| **Mardi** | [[ICT313]] / [[ICT315]] | G2 | S107 |\n| **Mercredi** | [[ICT317]] | G2 | S107 |\n| **Jeudi** | [[ICT300]] | G1 | S107 |\n| **Vendredi** | [[ICT305]] | G1 | S107 |\n| **Samedi** | [[ICT301]] | G2 | S107 |\n\n---\n\n## 🕛 12h00 – 15h00\n\n| Jour | Cours / Matière | Groupe | Salle |\n| :--- | :--- | :--- | :--- |\n| **Lundi** | [[ICT307]] | G1 | S107 |\n| **Mardi** | [[ICT301]] | G1 | S107 |\n| **Mercredi** | [[ICT303]] | G2 | S107 |\n| **Jeudi** | [[ICT307]] | G2 | S107 |\n| **Vendredi** | [[ICT313]] / [[ICT315]] | G1 | S107 |\n| **Samedi** | [[ICT300]] | G3 | S107 |\n\n---\n\n## 🕒 15h00 – 18h00\n\n| Jour | Cours / Matière | Groupe | Salle |\n| :--- | :--- | :--- | :--- |\n| **Lundi** | [[ICT305]] | G2 | S107 |\n| **Mardi** | [[ICT317]] | G1 | S107 |\n| **Mercredi** | [[ICT303]] | G1 | S107 |\n| **Jeudi** | [[ENG303]] / [[FRA303]] | G2 | S107 |\n| **Vendredi** | [[ICT300]] | G2 | S107 |\n| **Samedi** | [[ICT300]] | G4 | S107 |\n"}, {"id": "EDT-S2", "title": "Semestre 2 | ICT4D-ICTL2", "content": "# 📅 Emploi du Temps — Semestre 2 | ICT4D-ICTL2\n> Salle : S003/S008 | Année : 2025-2026\n\n## 🕗 8h00 – 11h00\n\n| Jour | Cours | Groupe | Prof |\n|------|-------|--------|------|\n| Mardi | [[ICT208]] | G2 | LONTCHI |\n| Mercredi | [[ICT204]] | G2 | MASSOUD |\n| Jeudi | [[ICT206]] | G2 | KUTCHE |\n| Vendredi | [[ICT206]] | G1 | KUTCHE |\n| Samedi | [[ICT210]] | G1 | SEVANY |\n\n\t## 🕦 11h30 – 14h30\n\n| Jour | Cours | Groupe | Prof |\n|------|-------|--------|------|\n| Lundi | [[ICT208]] | G1 | LONTCHI |\n| Mardi | [[ICT202]] | G1 | FOMEKONG |\n| Mercredi | [[ICT214]] | G1 | EKONO |\n| Jeudi | [[ICT216]] | G2 | TAMO |\n| Vendredi | [[ICT202]] | G2 | FOMEKONG |\n| Samedi | [[ICT204]] | G1 | MASSOUD |\n\n## 🕒 15h00 – 18h00\n\n| Jour     | Cours      | Groupe | Prof      |\n| -------- | ---------- | ------ | --------- |\n| Lundi    | [[ICT218]] | G1     | NKOUANDOU |\n| Mardi    | [[ICT210]] | G2     | SEVANY    |\n| Mercredi | [[ICT216]] | G1     | TAMO      |\n| Jeudi    | [[ICT218]] | G2     | NKOUANDOU |\n| Vendredi | [[ICT214]] | G2     | EKONO     |\n"}], "built_at": "2026-2027"};
+    const DATA = {"l3": [{"code": "ENG303", "title": "English", "prof": "", "level": "L3", "icon": "🇬🇧", "color": "purple", "tag": "Langues", "notes_count": 1, "notes": [{"filename": "ENG303.md", "slug": "ENG303", "title": "English", "content": "# ENG303 — English\n> Professeur : | Semestre 1 | 2026-2027 | Salle S107\n\n## 📌 Informations générales\n- Crédit : \n- Objectif : \n\n## 📚 Séances de cours\n\n### Séance 1 — \n**Date :** \n**Thème :**\n\n#### Notes\n\n\n#### Questions à poser\n\n\n#### À réviser\n\n---\n", "size": 250}]}, {"code": "FRA303", "title": "Français", "prof": "", "level": "L3", "icon": "🇫🇷", "color": "pink", "tag": "Langues", "notes_count": 1, "notes": [{"filename": "FRA303.md", "slug": "FRA303", "title": "Français", "content": "# FRA303 — Français\n> Professeur : | Semestre 1 | 2026-2027 | Salle S107\n\n## 📌 Informations générales\n- Crédit : \n- Objectif : \n\n## 📚 Séances de cours\n\n### Séance 1 — \n**Date :** \n**Thème :**\n\n#### Notes\n\n\n#### Questions à poser\n\n\n#### À réviser\n\n---\n", "size": 251}]}, {"code": "ICT300", "title": "Bases de Données Avancées", "prof": "", "level": "L3", "icon": "💾", "color": "indigo", "tag": "Data & Backend", "notes_count": 1, "notes": [{"filename": "ICT300.md", "slug": "ICT300", "title": "ICT300", "content": "# ICT300\n> Professeur : | Semestre 1 | 2026-2027 | Salle S107\n\n## 📌 Informations générales\n- Crédit : \n- Objectif : \n\n## 📚 Séances de cours\n\n### Séance 1 — \n**Date :** \n**Thème :**\n\n#### Notes\n\n\n#### Questions à poser\n\n\n#### À réviser\n\n---\n", "size": 240}]}, {"code": "ICT301", "title": "Software & System Security", "prof": "", "level": "L3", "icon": "🛡️", "color": "rose", "tag": "Cybersécurité", "notes_count": 1, "notes": [{"filename": "ICT301.md", "slug": "ICT301", "title": "ICT301", "content": "# ICT301\n> Professeur : | Semestre 1 | 2026-2027 | Salle S107\n\n## 📌 Informations générales\n- Crédit : \n- Objectif : \n\n## 📚 Séances de cours\n\n### Séance 1 — \n**Date :** \n**Thème :**\n\n#### Notes\n\n\n#### Questions à poser\n\n\n#### À réviser\n\n---\n", "size": 240}]}, {"code": "ICT303", "title": "Réseaux & Télécommunications", "prof": "", "level": "L3", "icon": "🌐", "color": "cyan", "tag": "Réseaux", "notes_count": 1, "notes": [{"filename": "ICT303.md", "slug": "ICT303", "title": "ICT303", "content": "# ICT303\n> Professeur : | Semestre 1 | 2026-2027 | Salle S107\n\n## 📌 Informations générales\n- Crédit : \n- Objectif : \n\n## 📚 Séances de cours\n\n### Séance 1 — \n**Date :** \n**Thème :**\n\n#### Notes\n\n\n#### Questions à poser\n\n\n#### À réviser\n\n---\n", "size": 240}]}, {"code": "ICT305", "title": "Développement d'Applications Mobiles", "prof": "", "level": "L3", "icon": "📱", "color": "emerald", "tag": "Mobile", "notes_count": 1, "notes": [{"filename": "ICT305.md", "slug": "ICT305", "title": "ICT305", "content": "# ICT305\n> Professeur : | Semestre 1 | 2026-2027 | Salle S107\n\n## 📌 Informations générales\n- Crédit : \n- Objectif : \n\n## 📚 Séances de cours\n\n### Séance 1 — \n**Date :** \n**Thème :**\n\n#### Notes\n\n\n#### Questions à poser\n\n\n#### À réviser\n\n---\n", "size": 240}]}, {"code": "ICT307", "title": "Génie Logiciel & Conception", "prof": "", "level": "L3", "icon": "⚙️", "color": "amber", "tag": "Software Eng.", "notes_count": 1, "notes": [{"filename": "ICT307.md", "slug": "ICT307", "title": "ICT307", "content": "# ICT307\n> Professeur : | Semestre 1 | 2026-2027 | Salle S107\n\n## 📌 Informations générales\n- Crédit : \n- Objectif : \n\n## 📚 Séances de cours\n\n### Séance 1 — \n**Date :** \n**Thème :**\n\n#### Notes\n\n\n#### Questions à poser\n\n\n#### À réviser\n\n---\n", "size": 240}]}, {"code": "ICT313", "title": "Systèmes & Architectures Distribuées", "prof": "", "level": "L3", "icon": "⚡", "color": "blue", "tag": "Distributed Sys", "notes_count": 1, "notes": [{"filename": "ICT313.md", "slug": "ICT313", "title": "ICT313", "content": "# ICT313\n> Professeur : | Semestre 1 | 2026-2027 | Salle S107\n\n## 📌 Informations générales\n- Crédit : \n- Objectif : \n\n## 📚 Séances de cours\n\n### Séance 1 — \n**Date :** \n**Thème :**\n\n#### Notes\n\n\n#### Questions à poser\n\n\n#### À réviser\n\n---\n", "size": 240}]}, {"code": "ICT315", "title": "Gestion des Systèmes d'Information", "prof": "", "level": "L3", "icon": "📊", "color": "teal", "tag": "Systèmes d'Info", "notes_count": 1, "notes": [{"filename": "ICT315.md", "slug": "ICT315", "title": "ICT315", "content": "# ICT315\n> Professeur : | Semestre 1 | 2026-2027 | Salle S107\n\n## 📌 Informations générales\n- Crédit : \n- Objectif : \n\n## 📚 Séances de cours\n\n### Séance 1 — \n**Date :** \n**Thème :**\n\n#### Notes\n\n\n#### Questions à poser\n\n\n#### À réviser\n\n---\n", "size": 240}]}, {"code": "ICT317", "title": "Développement Web Fullstack", "prof": "", "level": "L3", "icon": "💻", "color": "violet", "tag": "Web Dev", "notes_count": 1, "notes": [{"filename": "ICT317.md", "slug": "ICT317", "title": "ICT317", "content": "# ICT317\n> Professeur : | Semestre 1 | 2026-2027 | Salle S107\n\n## 📌 Informations générales\n- Crédit : \n- Objectif : \n\n## 📚 Séances de cours\n\n### Séance 1 — \n**Date :** \n**Thème :**\n\n#### Notes\n\n\n#### Questions à poser\n\n\n#### À réviser\n\n---\n", "size": 240}]}], "l2": [{"code": "ICT202", "title": "Developpement mobile", "prof": "FOMEKONG", "level": "L2", "icon": "📱", "color": "emerald", "tag": "Mobile", "notes_count": 1, "notes": [{"filename": "ICT202.md", "slug": "ICT202", "title": "Developpement mobile", "content": "# ICT202 — Developpement mobile\n> Professeur : FOMEKONG | Semestre 2 | 2025-2026\n\n## 📌 Informations générales\n- Crédit : \n- Objectif : \n\n## 📚 Séances de cours\n\n### Séance 1 — \n**Date :** \n**Thème :**\n\n#### Notes\n\n\n#### Questions à poser\n\n\n#### À réviser\n\n---", "size": 258}]}, {"code": "ICT204", "title": "Systèmes d'exploitation", "prof": "MASSOUD", "level": "L2", "icon": "🖥️", "color": "amber", "tag": "Systèmes", "notes_count": 5, "notes": [{"filename": "Chap I.md", "slug": "Chap I", "title": "Introduction aux Systèmes d'Exploitation Linux", "content": "\n# ICT 204 — Introduction aux Systèmes d'Exploitation Linux\n\n> **Module :** ICT 204  \n> **Chapitre :** I — Introduction aux OS Linux  \n> **Tags :** #linux #os #distributions #paquets #ict204\n\n---\n\n## Table des matières\n\n- [[#I. Quelques distributions Linux]]\n    - [[#a. Debian]]\n    - [[#b. Ubuntu]]\n    - [[#c. Red Hat]]\n- [[#II. Obtenir de l'aide sur Linux]]\n    - [[#1. Le paramètre --help]]\n    - [[#2. La commande man]]\n- [[#III. Les gestionnaires de paquets]]\n    - [[#A. Red Hat Package Manager (RPM)]]\n        - [[#a. Notion de package]]\n        - [[#b. Le gestionnaire RPM]]\n        - [[#c. Installation, mise à jour et suppression]]\n        - [[#d. Requêtes RPM]]\n    - [[#B. Le gestionnaire YUM]]\n\n---\n\n## I. Quelques distributions Linux\n\n### a. Debian\n\n> Fondée en **1993** par **Ian Murdock**\n\nDebian a longtemps été la seule distribution composée uniquement de logiciels **libres et open source**.\n\n#### ✅ Avantages\n\n- Nombre gigantesque de packages (plusieurs milliers)\n- Gestionnaire de paquets **APT** (Advanced Package Tool) très pratique et performant\n- Distribution **100% open source**\n- **Stabilité** excellente pour un environnement de production\n\n#### ❌ Inconvénients\n\n- Packages souvent **anciens**, mis à jour de façon irrégulière\n- Risques liés à la **multiplication des paquets** et des dépendances\n- Installation et configuration relativement **complexes**\n\n> [!note] Remarque Ces inconvénients ne sont pas forcément des défauts selon le contexte d'utilisation.\n\n---\n\n### b. Ubuntu\n\n> Fondée en **2005** par **Mark Shuttleworth** (sud-africain)  \n> Budget initial : **10 millions de dollars**\n\nUbuntu est une distribution idéale pour les informaticiens, ingénieurs et administrateurs réseaux. Elle est née de la volonté d'améliorer Debian et de corriger ses inconvénients.\n\n#### ✅ Avantages\n\n- Distribution **dérivée de Debian**\n- **Compatible** avec les packages Debian\n- Système d'installation **très simple**\n- Mises à jour **régulières**\n- Environnement graphique **agréable**\n\n---\n\n### c. Red Hat\n\n> Fondée en **1995** par **Robert Young** et **Marc Ewing**\n\nEn **2003**, la version **9.0** est la dernière destinée officiellement au grand public. Les versions suivantes ont été confiées au projet communautaire **Fedora**. Red Hat se concentre désormais sur le monde de l'entreprise avec ses distributions commerciales appelées **Red Hat Enterprise Linux (RHEL)**.\n\n#### ✅ Caractéristiques\n\n- Versions professionnelles destinées aux **entreprises**\n- Solutions couvrant les postes de travail jusqu'aux **grands serveurs**\n- Nombreuses **architectures matérielles** supportées\n- **Support commercial** inclus\n- Mises à jour régulières et garanties\n\n---\n\n## II. Obtenir de l'aide sur Linux\n\nIl n'est pas possible de mémoriser tous les paramètres et arguments de chaque commande. Linux propose au moins **deux mécanismes** pour obtenir de l'aide.\n\n### 1. Le paramètre `--help`\n\nLa plupart du temps, le paramètre `--help` affiche l'aide incluse directement dans le programme.\n\n```bash\ndate --help\n```\n\n> [!warning] Commandes internes Les commandes internes n'acceptent pas `--help`. Pour elles, l'interpréteur de commandes propose la commande `help`.\n> \n> - **Seule** → affiche la liste de toutes les commandes internes\n> - **Avec un nom de commande** → affiche l'aide de cette commande précise\n\n```bash\n# Lister les commandes internes\nhelp\n\n# Aide d'une commande interne spécifique\nhelp cd\n```\n\n---\n\n### 2. La commande `man`\n\nQuand les mécanismes précédents sont insuffisants, l'aide se trouve dans le **manuel UNIX**, accessible via la commande `man`, quel que soit le shell utilisé.\n\n```bash\nman <nom_de_la_commande>\n\n# Exemple\nman ls\n```\n\n#### Structure d'une page de manuel\n\n|Section|Contenu|\n|---|---|\n|**NAME**|Nom et rôle de la commande|\n|**SYNOPSIS**|Syntaxe générale, paramètres et arguments acceptés|\n|**DESCRIPTION**|Mode d'emploi détaillé du fonctionnement de la commande|\n|**OPTIONS**|Description détaillée de chaque paramètre possible|\n|**EXAMPLES**|Exemples concrets d'utilisation _(si présents)_|\n\n> [!tip] Astuce Toutes les sections ne sont pas forcément présentes dans chaque page de manuel.\n\n---\n\n## III. Les gestionnaires de paquets\n\n### A. Red Hat Package Manager (RPM)\n\n#### a. Notion de package\n\nContrairement à d'autres systèmes d'exploitation, il est rare sur Linux d'avoir un programme d'installation interactif. Certains éditeurs proposent des scripts d'installation qui se contentent souvent de **décompresser et désarchiver** les fichiers.\n\nLes deux formats de packages principaux sous Linux sont :\n\n|Distribution|Format de package|\n|---|---|\n|**Red Hat**, Fedora, Mandriva|**RPM**|\n|**Debian**, Ubuntu, Deepin|**DPKG**|\n\n---\n\n#### b. Le gestionnaire RPM\n\nLe gestionnaire **RPM (Red Hat Package Manager)** a été inventé par Red Hat puis adopté massivement par d'autres distributions. Il simplifie fortement :\n\n- La **distribution** de logiciels\n- L'**installation** de logiciels\n- La **mise à jour** de logiciels\n- La **suppression** de logiciels\n\nIl se base sur des commandes en ligne.\n\n---\n\n#### c. Installation, mise à jour et suppression\n\n```bash\n# Installer un package\nrpm -i package.rpm\n\n# Installer avec affichage détaillé et barre de progression\nrpm -ivh package.rpm\n\n# Mettre à jour un package\nrpm -U package.rpm\n\n# Supprimer un package\nrpm -e package\n```\n\n|Option|Signification|\n|---|---|\n|`-i`|Install|\n|`-U`|Upgrade (installe ou met à jour)|\n|`-e`|Erase (supprimer)|\n|`-v`|Verbose (affichage détaillé)|\n|`-h`|Hash (affiche une barre de progression)|\n\n---\n\n#### d. Requêtes RPM\n\nLa base de données RPM peut être interrogée rapidement avec l'option `-q` suivie de sous-options :\n\n```bash\nrpm -q [option] [package]\n```\n\n|Option|Description|\n|---|---|\n|`-qa`|Liste **tous** les packages installés|\n|`-qi`|Informations générales sur un package|\n|`-ql`|Liste des fichiers d'un package|\n|`-qf <fichier>`|Identifie à quel package appartient un fichier|\n\n```bash\n# Exemples\nrpm -qa                  # Lister tous les packages installés\nrpm -qi bash             # Infos sur le package \"bash\"\nrpm -ql bash             # Fichiers installés par \"bash\"\nrpm -qf /bin/ls          # Quel package a installé /bin/ls ?\n```\n\n---\n\n### B. Le gestionnaire YUM\n\n**YUM (Yellowdog Updater Modified)** est un gestionnaire de paquets de niveau supérieur qui s'appuie sur RPM. Il résout automatiquement les **dépendances** entre paquets, contrairement à RPM seul.\n\n```bash\n# Installer un package\nyum install <package>\n\n# Mettre à jour un package\nyum update <package>\n\n# Mettre à jour tous les packages\nyum update\n\n# Supprimer un package\nyum remove <package>\n\n# Rechercher un package\nyum search <mot-clé>\n\n# Informations sur un package\nyum info <package>\n```\n\n#### 🚀 Fonctions avancées de YUM\n\nPour aller plus loin avec YUM, voici des commandes essentielles pour un administrateur :\n\n| Commande | Description |\n| --- | --- |\n| `yum provides <fichier>` | Trouve quel package contient un fichier spécifique (équivalent de `rpm -qf`) |\n| `yum history` | Affiche l'historique de toutes les transactions (installations, suppressions) |\n| `yum history undo <ID>` | Annule une transaction spécifique (très utile pour revenir en arrière) |\n| `yum clean all` | Supprime tous les fichiers temporaires et les caches de YUM |\n| `yum check-update` | Vérifie si des mises à jour sont disponibles sans les installer |\n\n#### 📂 Gestion des dépôts (Repositories)\n\nYUM ne \"connaît\" pas les logiciels par magie. Il consulte des **dépôts** (serveurs distants).\n- Les fichiers de configuration des dépôts se trouvent dans : `/etc/yum.repos.d/`\n- Ils finissent par l'extension `.repo`.\n\n#### 📦 Les Groupes de paquets\n\nYUM permet d'installer des ensembles de logiciels thématiques d'un seul coup.\n- `yum grouplist` : Liste les groupes disponibles (ex: \"Serveur Web\", \"Outils de développement\").\n- `yum groupinstall \"Nom du Groupe\"` : Installe tous les paquets du groupe.\n\n> [!note] Remarque Sous les distributions modernes (RHEL 8+, Fedora), **YUM** a été remplacé par **DNF** (Dandified YUM), qui est plus rapide et plus fiable, mais la syntaxe des commandes reste identique.\n\n---\n---\n\n### C. Le gestionnaire DPKG\n\nDPKG est le gestionnaire de paquets de base des distributions **Debian** et ses dérivées (Ubuntu, Deepin, etc.). Il est chargé de la gestion des paquets au format `.deb`.\n\n**Commandes principales :**\n\n| Commande | Description |\n|---|---|\n| `dpkg -i paquet.deb` | Installer un package |\n| `dpkg -r paquet` | Supprimer un package |\n| `dpkg -L paquet` | Lister les fichiers installés par un package |\n| `dpkg -l` | Lister tous les packages installés |\n\n```bash\n# Exemple d'installation\ndpkg -i mysql.deb\n```\n\n> [!note] L'outil **Alien**\n> `alien` permet de convertir un package RPM en DPKG et vice versa.\n> ```bash\n> alien -d nom-paquet    # Convertir RPM → DEB\n> alien -r nom-paquet    # Convertir DEB → RPM\n> ```\n\n---\n\n### D. Le gestionnaire APT\n\n**APT (Advanced Package Tool)** est un gestionnaire de niveau supérieur qui s'appuie sur DPKG. Il résout automatiquement les **dépendances** entre paquets, contrairement à DPKG seul.\n\nLes dépôts (sources de paquets) sont configurés dans :\n\n**Commandes principales :**\n\n|Commande|Description|\n|---|---|\n|`apt-get install paquet`|Installer un package|\n|`apt-get remove paquet`|Supprimer un package|\n|`apt-get update`|Mettre à jour la liste des paquets disponibles|\n|`apt-get upgrade`|Mettre à jour tous les packages installés|\n|`apt-cache search mot-clé`|Rechercher un package par mot-clé|\n|`apt-cache show paquet`|Afficher les informations d'un package|\n\n```bash\n# Exemples\napt-cache search mysql\napt-get install mysql-server\n```\n\n> [!tip] APT vs DPKG\n> \n> - **DPKG** installe un fichier `.deb` local mais ne gère pas les dépendances\n> - **APT** télécharge automatiquement depuis les dépôts et résout toutes les dépendances\n\n\n_Fin du Chapitre I_", "size": 9826}, {"filename": "Chapitre II.md", "slug": "Chapitre II", "title": "Chapitre 3 : Les Systèmes d'Exploitation", "content": "# ICT 204 — Chapitre 3 : Les Systèmes d'Exploitation\n\n> **Tags :** #ict204 #os #systemes #classification\n\n---\n\n## I. Définition\n\nLe système d'exploitation est le logiciel de base qui permet :\n\n- De faire fonctionner un ordinateur\n- De servir d'intermédiaire entre l'utilisateur et la machine\n- De gérer les ressources matérielles et logicielles du PC\n\n---\n\n## II. Classification des systèmes d'exploitation\n\nLa classification repose sur plusieurs critères :\n\n- Le nombre d'utilisateurs\n- Le nombre de tâches\n- La localisation\n\n---\n\n### A. Selon le nombre d'utilisateurs\n\n#### 🔹 Systèmes mono-utilisateur\n\nPermet à **un seul utilisateur** d'accéder aux ressources du PC à un instant donné.\n\n**Caractéristiques :**\n- Un seul utilisateur à la fois\n- Gestion simplifiée\n- Sécurité limitée\n\n#### 🔹 Systèmes multi-utilisateurs\n\nPermet à **plusieurs utilisateurs** d'utiliser les ressources du même PC simultanément.\n\n**Caractéristiques :**\n- Gestion des comptes utilisateurs\n- Partage des ressources\n- Protection des données\n\n> **Exemples :** Windows Server, Linux Server, Windows 10\n\n---\n\n### B. Selon le nombre de tâches\n\n#### 🔹 Systèmes mono-tâche\n\nExécute **un seul programme** à la fois.\n\n> **Exemple :** MS-DOS\n\n#### 🔹 Systèmes multi-tâches\n\nExécute **plusieurs programmes simultanément**. Il en existe deux types :\n\n| Type                        | Fonctionnement                                                                |\n| --------------------------- | ----------------------------------------------------------------------------- |\n| **Multi-tâches coopératif** | Ce sont les programmes eux-mêmes qui libèrent le processeur                   |\n| **Multi-tâches préemptif**  | C'est le système d'exploitation qui contrôle et gère le partage du processeur |\n\n\n\n---\n\n## Chapitre : Notion de Processus\n\n### I. Définition d'un processus\n\nUn **processus** est un programme en cours d'exécution.\n\n**Différence entre un programme et un processus :**\n\n| | Programme | Processus |\n|---|---|---|\n| **Nature** | Entité passive, statique | Entité active, dynamique |\n| **Localisation** | Sur le disque | Exécuté en RAM |\n| **Définition** | Ensemble d'instructions | Programme en fonctionnement |\n\n---\n\n### II. Caractéristiques d'un processus\n\nChaque processus possède :\n\n- Un identifiant appelé **PID** (Process Identifier)\n- Un **état** : prêt à l'exécution, bloqué ou terminé\n- Une **priorité** : indique l'importance d'un processus par rapport aux autres\n- Un **espace mémoire** : chaque processus dispose de sa propre mémoire\n- Des **ressources** : fichiers, périphériques, etc., qui lui sont alloués\n\n---\n\n### III. Structure d'un processus\n\nUn processus est constitué de plusieurs parties :\n\n- **Le segment de code** : contient les instructions du programme\n- **Le segment de données** : contient les variables globales et statiques\n- **La pile (stack)** : contient les variables locales et les adresses de retour\n- **Le tas (heap)** : zone de mémoire allouée dynamiquement durant l'exécution\n- **Les registres CPU** : contiennent les valeurs en cours de traitement par le processeur\n- **Le compteur ordinal (Program Counter)** : indique l'adresse de la prochaine instruction à exécuter\n\n---\n\n### IV. Les états d'un processus\n\n| État | Description |\n|---|---|\n| **Nouveau (New)** | Le processus vient d'être créé |\n| **Prêt (Ready)** | Le processus attend que le processeur soit disponible |\n| **En exécution (Running)** | Le processus est en cours de traitement par le CPU |\n| **Bloqué (Waiting)** | Le processus attend une ressource (E/S, par exemple) |\n| **Terminé (Terminated)** | Le processus a achevé son exécution |\n\n---\n\n### V. Étude du PCB (Process Control Block)\n\nLe **PCB** (Process Control Block) est une structure de données utilisée par le système d'exploitation pour gérer un processus. Chaque processus possède son propre PCB.\n\n**Le PCB contient :**\n\n- L'**ID** du processus (PID)\n- L'**état** du processus\n- La **priorité**\n- Les **registres CPU**\n- L'**adresse mémoire** utilisée\n- Les **informations d'entrées/sorties**\n\n#### 🔹 Rôle du PCB\n\n- Permet la **gestion des processus**\n- Permet le **changement de contexte** (context switch)\n- Permet l'**ordonnancement** (scheduling) des processus\n", "size": 4212}, {"filename": "Chapitre III.md", "slug": "Chapitre III", "title": "Chapitre III", "content": "CHAP3: LIGNE DE COMMENDE\n\n## A- BASH\n### 1- Role \nc'est l'interface entre l'utilisateur et le S.E , le shell est ainsi chargé de faire lintermediaire  , entre le SE et le user grace aux lignes de cmmende saisient par ce dernier , son role consiste ainsi a lire la ligne de commande interpreter sa significatiion , executer la comande puis retourner les resultats sur les sortis , est donc un fichier executable , de les transmetre au systeme et de retourner le resultat . Il en existe pluissieurs donc plusieurs on peut citer : bash , sh, tcsh, zsh etc . \nChaque  utilisateur possede un shell par defaut , qui sera lance a louverture dune invente de commende \n\n### 2- L'invie de commande \n\n\nle shell atends des entrés au claviers , sur une ligne appellé linvete de commande ou *prompt* , un curseur qui peut etre representé par un triange fixe , clignatant indique la posision actuel de votre saisis. linviete fourni les infos dans le terminal et votre positon des les fichiers ", "size": 978}, {"filename": "Chapitre IV.md", "slug": "Chapitre IV", "title": "CHAPITRE : LES RESSOURCES", "content": "# CHAPITRE : LES RESSOURCES \n\nUne ressource est une entité materille et logicielle dont a basoin les processuces pour s'executer \n\ncomme ressource , on peut citer :\n - les processeur \n - la RAM\nLes ressources logicielles \n- les varriables \n\npour exploiter la ressource , le processuce passe par trois grandes phases : \n- le processuce solicite la ressource \n- utilise la ressouce \n- liberère la ressource \n\nune ressource est dite critique , lorsque des acces concurants a cette ressource peuvent mener a un etat incoherent \n\n\n### NOTION DE CONCURENCE \n\non parle de situation de concurance ou de competition pour decrire un situation donc l'issue depant de lodre dans lequel les operations sont effectué.\nUne section critique est une section du programme manipulant la ressource critique\n\nPour qu'une situation de concurance ne mene pas a une situation de il faut :\n- interdire les processuces de lire ou d'ecrire ou lire  les ressources partagés au mm moment \n- les", "size": 965}, {"filename": "ICT204.md", "slug": "ICT204", "title": "Systèmes d'exploitation", "content": "# ICT204 — Systèmes d'exploitation\n> Professeur : MASSOUD | Semestre 2 | 2025-2026\n\n## 📌 Informations générales\n- Crédit : \n- Objectif : \n\n## 📚 Séances de cours\n\n### Séance 1 — \n**Date :** \n**Thème :**\n\n#### Notes\n\n\n#### Questions à poser\n\n\n#### À réviser\n\n---", "size": 260}]}, {"code": "ICT206", "title": "Programmation Orientée Objet", "prof": "KUTCHE", "level": "L2", "icon": "☕", "color": "blue", "tag": "Programmation", "notes_count": 1, "notes": [{"filename": "ICT206.md", "slug": "ICT206", "title": "Nom du cours", "content": "# ICT206 — Nom du cours\n> Professeur : KUTCHE | Semestre 2 | 2025-2026\n\n## 📌 Informations générales\n- Crédit : \n- Objectif : \n\n## 📚 Séances de cours\n\n### Séance 1 — \n**Date :** \n**Thème :**\n\n#### Notes\n\n\n#### Questions à poser\n\n\n#### À réviser\n\n---", "size": 248}]}, {"code": "ICT208", "title": "Architecture des Ordinateurs", "prof": "LONTCHI", "level": "L2", "icon": "🔌", "color": "indigo", "tag": "Hardware", "notes_count": 5, "notes": [{"filename": "Chapitre I.md", "slug": "Chapitre I", "title": "Architecture des Ordinateurs", "content": "# ICT208 — Architecture des Ordinateurs\n## Chapitre 1 : Étude des composants de l'ordinateur\n\n> **Professeur :** LONTCHI | **Semestre 2** | 2025-2026\n\n---\n\n## 🎯 Objectifs du chapitre\n\nÀ la fin de cette leçon, l'étudiant doit être capable de :\n- Rappeler en quelques lignes l'historique des ordinateurs\n- Étudier les composants de l'ordinateur *(cas du microprocesseur)*\n\n---\n\n## I — Historique\n\nL'évolution des ordinateurs peut être subdivisée en **3 grandes époques** :\n\n| Époque | Nom | Caractéristiques |\n|--------|-----|-----------------|\n| 1ère | Époque mécanique | Machines entièrement mécaniques |\n| 2ème | Époque électro-mécanique | Machines analogiques et numériques |\n| 3ème | Époque électronique | Apparition des générations de machines |\n\n> C'est dans la **3ème époque** que l'on parle de générations de machines.\n\n---\n\n### Les générations de machines\n\n#### 1ère génération — Tubes électroniques *(tubes à vide)*\n- **Inconvénients :** encombrement, mauvaise fiabilité, grande consommation d'énergie\n\n#### 2ème génération — Semi-conducteurs *(diodes, transistors...)*\n- **Inconvénients :** coût élevé, performances limitées, excès de chaleur\n\n#### 3ème génération — Circuits imprimés\n- Miniaturisation des composants, meilleure fiabilité\n\n#### 4ème génération — Microprocesseurs / Micro-informatique\n- Apparition de la micro-informatique grand public\n\n> **Conclusion :** L'apport d'une génération par rapport à la précédente\n> est toujours **l'amélioration des performances**.\n\n---\n\n## II — Étude du microprocesseur\n\n### Définition\n\nUn **microprocesseur** est un circuit intégré complexe, caractérisé par\nune très grande intégration et doté des facultés d'interprétation et\nd'exécution des instructions d'un programme.\n\n### Rôle\n\nIl est chargé d'organiser les tâches précisées par le programme.\nIl est conçu autour de **deux éléments principaux** :\n\n| Élément | Rôle |\n|---------|------|\n| **Unité de commande** | Séquence et contrôle l'exécution des instructions |\n| **Unité de traitement** | Associée à des registres, elle traite les données |\n\n---\n\n### A — L'unité de commande\n\n*Aussi appelée : unité de contrôle*\n\nElle assure les fonctions suivantes :\n\n1. **Séquencer** le déroulement des instructions\n2. **Rechercher** en mémoire les instructions à exécuter\n3. **Décoder** les instructions *(toute instruction est codée en binaire)*\n4. **Exécuter** l'instruction décodée\n5. **Préparer** l'instruction suivante\n6. **Le compteur de programme** encore appelé *compteur ordinal*  (**CO**) , IL contieent l'adresse de la prochaine instruction \n7. Le registre de traitement , il contient \n### B — L'unité de traitement\n\nC'est le **cœur du microprocesseur**. Elle regroupe les circuits qui\nassurent les traitements nécessaires à l'exécution des instructions.\n\nElle est composée de **3 principales unités d'exécution** :\n\n---\n\n#### 1. UAL — Unité Arithmétique et Logique\n\nC'est le composant qui effectue tous les **calculs** du processeur.\n\nElle est composée de circuits logiques tels que :\n- Les **additionneurs** *(addition binaire)*\n- Les **soustracteurs** *(soustraction binaire)*\n- Les **comparateurs logiques** *(comparaison de valeurs)*\n\nCes circuits logiques ont pour rôle d'effectuer :\n\n| Type d'opération | Exemples |\n|-----------------|---------|\n| **Opérations arithmétiques** | Addition, soustraction, multiplication, division |\n| **Opérations logiques** | ET, OU, NON, XOR *(les portes logiques vues au chapitre 0 !)* |\n| **Opérations de comparaison** | Égalité, supériorité, infériorité |\n\n> 💡 **Lien avec le cours précédent :** Les circuits de l'UAL sont\n> construits à partir des portes logiques étudiées au rappel 0 !\n\n---\n\n#### 2. UFP — Unité de calcul en Virgule Flottante\n*(aussi appelée FPU — Floating Point Unit)*\n\nElle est spécialisée dans le **traitement des nombres décimaux**\n*(nombres à virgule)*, que les processeurs représentent en virgule\nflottante selon la norme IEEE 754.\n\nElle est utilisée notamment pour :\n- Les calculs scientifiques\n- Le rendu graphique 3D\n- Le traitement audio et vidéo\n\n---\n\n#### 3. Les Registres\n\nCe sont de petites **mémoires internes** au microprocesseur, très\nrapides, chargées de stocker temporairement les données en cours\nde traitement.\n\n| Type de registre | Rôle |\n|-----------------|------|\n| **Registre accumulateur** | Stocke les résultats intermédiaires de l'UAL |\n| **Compteur ordinal (PC)** | Contient l'adresse de la prochaine instruction |\n| **Registre d'instruction (RI)** | Contient l'instruction en cours d'exécution |\n| **Registre d'état** | Indique l'état du processeur après une opération |\n\n---\n\n> ⚠️ **Note :** La suite de ce cours sera complétée à la prochaine\n> séance. Penser à demander au professeur de reprendre à partir\n> de l'unité de calcul en virgule flottante.\n\n---\n\n## 📚 À réviser — Chapitre 1 complet\n\n- [ ] Connaître les 3 époques et les 4 générations\n- [ ] Définir le microprocesseur\n- [ ] Distinguer unité de commande et unité de traitement\n- [ ] Citer les 3 unités d'exécution de l'unité de traitement\n- [ ] Expliquer le rôle de l'UAL et ses types d'opérations\n- [ ] Comprendre le rôle des registres\n\n## 🔗 Liens\n[[ICT208]] | [[ICT208-Chapitre1]]\n---\n\n## 📚 À réviser\n- [ ] Connaître les 3 époques et les 4 générations par cœur\n- [ ] Savoir définir un microprocesseur\n- [ ] Distinguer unité de commande et unité de traitement\n- [ ] Comprendre le cycle : chercher → décoder → exécuter\n\n## 🔗 Liens\n[[ICT208]]", "size": 5407}, {"filename": "Chapitre II.md", "slug": "Chapitre II", "title": "Architecture des Ordinateurs", "content": "# ICT208 — Architecture des Ordinateurs\n## Chapitre 2 : Notion d'instruction\n\n> **Professeur :** LONTCHI | **Semestre 2** | 2025-2026\n\n---\n\n## 🎯 Objectifs du chapitre\n\nÀ la fin de cette leçon, l'étudiant doit être capable de :\n- Définir une instruction\n- Comprendre le mécanisme de traitement d'une instruction par le microprocesseur\n- Apprécier le rôle des registres\n\n---\n\n## I — Codage d'une instruction\n\nLes instructions et les opérandes sont stockés en mémoire.\nUne instruction est découpée en **deux grandes parties** :\n\n```\n┌─────────────────────┬──────────────────────┐\n│   Code opération    │    Champ opérande     │\n│  (type d'opération) │ (donnée ou adresse)   │\n└─────────────────────┴──────────────────────┘\n```\n\n| Partie | Contenu | Rôle |\n|--------|---------|------|\n| **Code opération** | Le type d'opération à effectuer | Ex : ADD, SUB, MOV, JMP |\n| **Champ opérande** | La donnée elle-même ou l'adresse de la donnée | Ce sur quoi l'opération agit |\n\n---\n\n## II — Machines à 1, 2 et 3 adresses\n\nLe nombre d'adresses dans une instruction détermine le **format\nd'instruction** de l'architecture du processeur.\n\n---\n\n### 1. Machine à 3 adresses\n\n```\nINSTRUCTION  Opérande1  Opérande2  Résultat\n    ADD          A          B          C       → C = A + B\n```\n\nPour chaque instruction, on précise :\n- L'adresse du **1er opérande**\n- L'adresse du **2ème opérande**\n- L'adresse où stocker le **résultat**\n\n**✅ Avantage :** Les opérandes originaux ne sont pas écrasés\n**❌ Limite :** Instructions longues, plus d'espace mémoire utilisé\n\n---\n\n### 2. Machine à 2 adresses\n\n```\nINSTRUCTION  Opérande1  Opérande2\n    ADD          A          B       → A = A + B\n```\n\nPour chaque instruction, on précise :\n- L'adresse du **1er opérande**\n- L'adresse du **2ème opérande**\n\nLe résultat est implicitement stocké à l'adresse du **1er opérande**\n*(qui est donc écrasé)*\n\n**✅ Avantage :** Instructions plus courtes qu'avec 3 adresses\n**❌ Limite :** Le 1er opérande est perdu *(écrasé par le résultat)*\n\n---\n\n### 3. Machine à 1 adresse\n\n```\nINSTRUCTION  Opérande2\n    ADD          B       → Accumulateur = Accumulateur + B\n```\n\nOn précise uniquement l'adresse du **2ème opérande**.\nLe 1er opérande existe déjà dans le **registre accumulateur**.\n\n**✅ Avantage :** Instructions très courtes\n**❌ Limite :** Oblige à gérer manuellement le contenu de l'accumulateur\n\n---\n\n## III — Mécanismes d'adressage\n\nL'adressage désigne la **manière dont le processeur accède aux opérandes**\nen mémoire. On distingue 4 modes principaux :\n\n---\n\n### 1. Adressage immédiat\n\n> La valeur de l'opérande est **directement contenue** dans l'instruction.\n> Le processeur n'a pas besoin d'aller chercher en mémoire.\n\n```\nADD  5        → on ajoute directement la valeur 5\n```\n\n**✅ Avantage :** Très rapide *(pas d'accès mémoire supplémentaire)*\n**❌ Limite :** La valeur est fixe, non modifiable\n\n---\n\n### 2. Adressage direct\n\n> Le champ opérande contient **l'adresse de la donnée** en mémoire.\n> Le processeur va chercher la donnée à cette adresse.\n\n```\nADD  [1000]   → on ajoute la valeur stockée à l'adresse mémoire 1000\n```\n\n**✅ Avantage :** Simple à comprendre et à mettre en œuvre\n**❌ Limite :** Un seul accès mémoire supplémentaire nécessaire\n\n---\n\n### 3. Adressage indirect\n\n> Le champ opérande contient **l'adresse d'une adresse**.\n> Le processeur fait deux accès mémoire : d'abord pour trouver\n> l'adresse réelle, ensuite pour lire la donnée.\n\n```\nADD  [1000]   → l'adresse 1000 contient 2000\n              → la donnée est à l'adresse 2000\n```\n\n**✅ Avantage :** Très flexible, utile pour les tableaux et pointeurs\n**❌ Limite :** Deux accès mémoire = plus lent\n\n---\n\n### 4. Adressage relatif\n\n> L'adresse effective de l'opérande est calculée **relativement à une\n> adresse de base** (souvent le compteur ordinal).\n> Pour retrouver une donnée, on part d'une référence et on ajoute\n> ou soustrait un déplacement pour atteindre la valeur exacte.\n\n```\nADD  Base + 4   → la donnée est à 4 cases après l'adresse de base\n```\n\n**✅ Avantage :** Permet d'écrire des programmes indépendants de leur\nposition en mémoire *(code relocalisable)*\n**❌ Limite :** Un calcul d'adresse supplémentaire à effectuer\n\n---\n\n### Récapitulatif des modes d'adressage\n\n| Mode | Ce que contient le champ opérande | Nb d'accès mémoire |\n|------|----------------------------------|-------------------|\n| **Immédiat** | La valeur elle-même | 0 |\n| **Direct** | L'adresse de la donnée | 1 |\n| **Indirect** | L'adresse de l'adresse de la donnée | 2 |\n| **Relatif** | Un déplacement par rapport à une base | 1 + calcul |\n\n---\n\n## IV — Cycle de traitement d'une instruction\n\n> ⚠️ Partie complétée — à vérifier avec LONTCHI à la prochaine séance.\n\nLe microprocesseur traite chaque instruction selon un cycle fixe\nappelé **cycle instruction** ou **cycle fetch-decode-execute**,\ncomposé de **3 phases** :\n\n---\n\n### Phase 1 — Recherche *(Fetch)*\n\n1. Le **compteur ordinal (PC)** contient l'adresse de la prochaine instruction\n2. Le processeur va chercher l'instruction en mémoire à cette adresse\n3. L'instruction est chargée dans le **registre d'instruction (RI)**\n4. Le PC est automatiquement incrémenté pour pointer vers l'instruction suivante\n\n---\n\n### Phase 2 — Décodage *(Decode)*\n\n1. L'**unité de commande** lit le contenu du registre d'instruction\n2. Elle décode le **code opération** pour identifier le type d'opération\n3. Elle identifie les opérandes nécessaires et leur mode d'adressage\n4. Elle prépare les signaux de contrôle pour l'unité de traitement\n\n---\n\n### Phase 3 — Exécution *(Execute)*\n\n1. L'**UAL** reçoit les opérandes et effectue l'opération\n2. Le résultat est stocké dans un registre ou en mémoire\n3. Le **registre d'état** est mis à jour *(overflow, zéro, négatif...)*\n4. Le cycle recommence avec l'instruction suivante\n\n```\n┌─────────┐     ┌─────────┐     ┌───────────┐\n│  FETCH  │────▶│ DECODE  │────▶│  EXECUTE  │\n│Chercher │     │Décoder  │     │ Exécuter  │\n└─────────┘     └─────────┘     └───────────┘\n     ▲                                │\n     └────────────────────────────────┘\n              Cycle suivant\n```\n\n### Rôle des registres dans le cycle\n\n| Registre | Rôle dans le cycle |\n|----------|--------------------|\n| **PC** *(Compteur ordinal)* | Pointe vers la prochaine instruction |\n| **RI** *(Registre instruction)* | Contient l'instruction en cours |\n| **Accumulateur** | Stocke les opérandes et résultats de l'UAL |\n| **Registre d'état** | Indique le résultat de la dernière opération |\n\n---\n\n\n### //LA LOI DE MOORE\n\n*Le nombre de transitors sur une pusse , double tout les 18 mois*\nle bus est une serie de fils ou de lignes de communication electriques qui permenttent le transport des donneées ou des signaux entre les differents composants du systeme informatique . On peut citer :\n- **le bus de controle**: il a poor role de transporter les signaiux de controle qui coordonne les differentes operations enre les differents operations\n- **le bus d'adresse**: il a pour role de transporter les adresse memoire \n- **le bus de donnée :** il a pour role de transporter les donnée entre les differents composants  \n\n## 📚 À réviser\n\n- [ ] Connaître les 2 parties d'une instruction *(code op + opérande)*\n- [ ] Distinguer machines à 1, 2 et 3 adresses avec des exemples\n- [ ] Connaître les 4 modes d'adressage et leurs différences\n- [ ] Savoir décrire les 3 phases du cycle Fetch-Decode-Execute\n- [ ] Associer chaque registre à son rôle dans le cycle\n\n## 🔗 Liens\n[[ICT208]] | [[ICT208-Chapitre1]]", "size": 7468}, {"filename": "Chapitre III.md", "slug": "Chapitre III", "title": "Chapitre III", "content": "\n\n\n\n\n\n\nLA memoire vive constitue la memooire centrale encore applé memoire principal. Elle reprente , lespace de travaille entre de la machine , donc l'organe principale de rangement des infos par le microprocesseur.\nRemarque: dans la machine , pour executer un programme il faur le charger dans la RAM\n\nLES CARRACTERISTIQUE DUNE RAM \n\n- Sa capacité est limité\n- le temps d'acces est rapide\n\n\nETUDE DUNE RAM\non distingue pluisieurs famille de ram , qui peuvent etre classer selaon la technique de point memoire: \n- la SRAM: elle est carracterisé(capacité faible , cout elevé , consome trop denergie ), les avantages (tres rapide, temps dacces constant, cout cher, ne nessesite pas un refraichissement constant )\n- la DRAM: les carracteristiques (dynamique , vitesse moyenne , moins cher que la SRAM, consamation moderée ) avantages (moins chers , nessesite un rafraichissement periodique )\n- la SDRAM: les carracterestiques( synchroniser avec l'horloge du processeur, plus rapide que la Dram classique , fonctione par cycle synchrone )\n- la DDR: explique les generations et donne tout les info necessaire\n- les LPDDR: fait de mm \n- les VRAM: specialisé pour laffichage decran  bref complete\n- la ECCRAM:  detecter est corriger  les erreurs \n\n**NB** : les techonologies pour construire les memoires vives statiques sont : TTL, CMOS", "size": 1330}, {"filename": "ICT208.md", "slug": "ICT208", "title": "Nom du cours", "content": "# ICT208 — Nom du cours\n> Professeur : LONTCHI | Semestre 2 | 2025-2026\n\n## 📌 Informations générales\n- Crédit : \n- Objectif : \n\n## 📚 Séances de cours\n\n### Séance 1 — \n**Date :** \n**Thème :**\n\n#### Notes\n\n\n#### Questions à poser\n\n\n#### À réviser\n\n---", "size": 249}, {"filename": "Rappel 0.md", "slug": "Rappel 0", "title": "Architecture des Ordinateurs", "content": "# ICT208 — Architecture des Ordinateurs\n> Professeur : LONTCHI | Séance 1 | 14/04/2026 | 11h30 - 14h30\n\n## 🎯 Objectif du jour\nRappel 0 — Les portes logiques : base du fonctionnement de tout ordinateur\n\n---\n\n## ✏️ Cours — Les Portes Logiques\n\n### 1. Introduction\nUn ordinateur ne comprend que **2 états** :\n- `0` → tension basse (faux / FALSE)\n- `1` → tension haute (vrai / TRUE)\n\nLes **portes logiques** sont des circuits électroniques qui effectuent\ndes opérations sur ces 0 et 1.\nElles sont la **brique de base** de tout processeur.\n\n---\n\n### 2. Les 7 portes logiques fondamentales\n\n#### 🔵 Porte NOT (NON)\n- **Symbole :** ¬A ou A'\n- **Rôle :** Inverse l'entrée\n- **Table de vérité :**\n\n| A | Sortie (¬A) |\n|---|-------------|\n| 0 | 1           |\n| 1 | 0           |\n\n---\n\n#### 🔵 Porte AND (ET)\n- **Symbole :** A · B ou A AND B\n- **Rôle :** Sortie = 1 seulement si **toutes** les entrées = 1\n- **Table de vérité :**\n\n| A | B | Sortie (A·B) |\n|---|---|--------------|\n| 0 | 0 | 0            |\n| 0 | 1 | 0            |\n| 1 | 0 | 0            |\n| 1 | 1 | 1            |\n\n---\n\n#### 🔵 Porte OR (OU)\n- **Symbole :** A + B ou A OR B\n- **Rôle :** Sortie = 1 si **au moins une** entrée = 1\n- **Table de vérité :**\n\n| A | B | Sortie (A+B) |\n|---|---|--------------|\n| 0 | 0 | 0            |\n| 0 | 1 | 1            |\n| 1 | 0 | 1            |\n| 1 | 1 | 1            |\n\n---\n\n#### 🔴 Porte NAND (NON-ET)\n- **Symbole :** ¬(A · B)\n- **Rôle :** Inverse du AND — Sortie = 0 seulement si toutes les entrées = 1\n- **Importance :** Porte **universelle** — on peut construire toutes les autres avec elle\n- **Table de vérité :**\n\n| A | B | Sortie |\n|---|---|--------|\n| 0 | 0 | 1      |\n| 0 | 1 | 1      |\n| 1 | 0 | 1      |\n| 1 | 1 | 0      |\n\n---\n\n#### 🔴 Porte NOR (NON-OU)\n- **Symbole :** ¬(A + B)\n- **Rôle :** Inverse du OR — Sortie = 1 seulement si toutes les entrées = 0\n- **Importance :** Aussi une porte **universelle**\n- **Table de vérité :**\n\n| A | B | Sortie |\n|---|---|--------|\n| 0 | 0 | 1      |\n| 0 | 1 | 0      |\n| 1 | 0 | 0      |\n| 1 | 1 | 0      |\n\n---\n\n#### 🟢 Porte XOR (OU exclusif)\n- **Symbole :** A ⊕ B\n- **Rôle :** Sortie = 1 si les entrées sont **différentes**\n- **Utilisation :** Addition binaire, détection d'erreurs\n- **Table de vérité :**\n\n| A | B | Sortie (A⊕B) |\n|---|---|--------------|\n| 0 | 0 | 0            |\n| 0 | 1 | 1            |\n| 1 | 0 | 1            |\n| 1 | 1 | 0            |\n\n---\n\n#### 🟢 Porte XNOR (OU exclusif inversé)\n- **Symbole :** ¬(A ⊕ B)\n- **Rôle :** Sortie = 1 si les entrées sont **identiques**\n- **Table de vérité :**\n\n| A | B | Sortie |\n|---|---|--------|\n| 0 | 0 | 1      |\n| 0 | 1 | 0      |\n| 1 | 0 | 0      |\n| 1 | 1 | 1      |\n\n---\n\n### 3. Résumé — Mémo rapide\n\n| Porte | Symbole | Sortie = 1 quand... |\n|-------|---------|---------------------|\n| NOT   | ¬A      | A = 0 |\n| AND   | A · B   | A=1 ET B=1 |\n| OR    | A + B   | A=1 OU B=1 |\n| NAND  | ¬(A·B)  | PAS (A=1 ET B=1) |\n| NOR   | ¬(A+B)  | A=0 ET B=0 |\n| XOR   | A ⊕ B   | A ≠ B |\n| XNOR  | ¬(A⊕B)  | A = B |\n\n---\n\n### 4. Combinaison de portes — Exemple\n\nExpression : **S = (A AND B) OR (NOT C)**\n\n- Si A=1, B=1, C=0 → A·B = 1, ¬C = 1 → S = 1 OR 1 = **1**\n- Si A=0, B=1, C=1 → A·B = 0, ¬C = 0 → S = 0 OR 0 = **0**\n\n---\n\n## ❓ Questions à creuser\n- Comment construire une porte AND uniquement avec des NAND ?\n- Qu'est-ce qu'un additionneur 1 bit construit avec des XOR ?\n\n## 📚 À réviser avant la prochaine séance\n- Mémoriser les 7 tables de vérité\n- Savoir reconnaître chaque porte à partir de son symbole\n- Exercice : construire NOT, AND, OR uniquement avec des portes NAND\n\n## 🔗 Liens\n[[ICT208]]\n\n\n\n\n\n\n![[Pasted image 20260413030024.png]]", "size": 3635}]}, {"code": "ICT210", "title": "Bases de donnees", "prof": "SEVANY", "level": "L2", "icon": "🗄️", "color": "teal", "tag": "Data", "notes_count": 1, "notes": [{"filename": "ICT210.md", "slug": "ICT210", "title": "Bases de donnees", "content": "# ICT210 — Bases de donnees\n> Professeur : SEVANY | Semestre 2 | 2025-2026\n\n## 📌 Informations générales\n- Crédit : \n- Objectif : \n\n## 📚 Séances de cours\n\n### Séance 1 — \n**Date :** \n**Thème :**\n\n#### Notes\n\n\n#### Questions à poser\n\n\n#### À réviser\n\n---", "size": 252}]}, {"code": "ICT214", "title": "Algorithmique & Structures de Données", "prof": "EKONO", "level": "L2", "icon": "🧠", "color": "cyan", "tag": "Algorithmes", "notes_count": 1, "notes": [{"filename": "ICT214.md", "slug": "ICT214", "title": "Nom du cours", "content": "# ICT214 — Nom du cours\n> Professeur : EKONO | Semestre 2 | 2025-2026\n\n## 📌 Informations générales\n- Crédit : \n- Objectif : \n\n## 📚 Séances de cours\n\n### Séance 1 — \n**Date :** \n**Thème :**\n\n#### Notes\n\n\n#### Questions à poser\n\n\n#### À réviser\n\n---", "size": 247}]}, {"code": "ICT216", "title": "Réseaux Locaux & Protocoles", "prof": "TAMO", "level": "L2", "icon": "📡", "color": "violet", "tag": "Réseaux", "notes_count": 1, "notes": [{"filename": "ICT216.md", "slug": "ICT216", "title": "Nom du cours", "content": "# ICT216 — Nom du cours\n> Professeur : TAMO | Semestre 2 | 2025-2026\n\n## 📌 Informations générales\n- Crédit : \n- Objectif : \n\n## 📚 Séances de cours\n\n### Séance 1 — \n**Date :** \n**Thème :**\n\n#### Notes\n\n\n#### Questions à poser\n\n\n#### À réviser\n\n---", "size": 246}]}, {"code": "ICT218", "title": "Développement d'Applications Mobiles", "prof": "", "level": "L2", "icon": "🚀", "color": "rose", "tag": "Flutter / Dart", "notes_count": 3, "notes": [{"filename": "CHAPITRE I.md", "slug": "CHAPITRE I", "title": "Développement Mobile", "content": "# ICT218 — Développement Mobile\n## Chapitre 1 : Appareils mobiles et écosystèmes\n\n> **Professeur :** NKOUANDOU | **Semestre 2** | 2025-2026\n\n---\n\n## 🎯 Objectif du chapitre\n\nComprendre les appareils mobiles revient à comprendre :\n- Leur système d'exploitation *(OS)*\n- Les types d'applications\n- Les grandes tendances du développement mobile moderne\n\n---\n\n## I — Définitions clés\n\n| Terme | Définition |\n|-------|-----------|\n| **Appareil mobile** | Dispositif informatique portatif, utilisable de manière autonome lors d'un déplacement |\n| **Application mobile** | Logiciel conçu pour s'exécuter sur un système d'exploitation mobile |\n| **OS mobile** | Système d'exploitation optimisé pour les contraintes mobiles *(batterie limitée, mémoire réduite, connectivité cellulaire, interface tactile)* |\n| **Écosystème mobile** | Ensemble formé par les appareils, les OS, les applications, les stores, les API et les services cloud qui interagissent pour offrir une expérience fluide et cohérente |\n\n---\n\n## II — Types d'applications mobiles\n\nIl existe **3 types** d'applications mobiles :\n\n---\n\n### 1. Applications natives\n\n> Développées spécifiquement pour un OS donné *(Android ou iOS)*\n\n| | |\n|--|--|\n| **Langage Android** | Java / Kotlin |\n| **Langage iOS** | Swift / Objective-C |\n\n** Avantages :**\n- Meilleures performances\n- Accès complet aux fonctionnalités du matériel *(GPS, caméra, capteurs)*\n- Expérience utilisateur optimale\n\n**Limites :**\n- Code non réutilisable entre Android et iOS\n- Coût de développement élevé *(deux équipes nécessaires)*\n\n---\n\n### 2. Applications hybrides\n\n> Une seule base de code, déployée sur plusieurs plateformes\n\n** Avantages :**\n- Code partagé entre Android et iOS\n- Développement plus rapide et moins coûteux\n- Accès aux fonctionnalités natives via des plugins\n\n** Limites :**\n- Performances inférieures aux applications natives\n- Expérience utilisateur parfois moins fluide\n\n---\n\n### 3. Applications web *(Progressive Web Apps — PWA)*\n\n> Sites web accessibles depuis un navigateur mobile, avec un comportement\n> similaire à une application\n\n** Avantages :**\n- Pas d'installation requise\n- Compatible avec tous les appareils\n- Mise à jour instantanée\n\n** Limites :**\n- Accès limité aux fonctionnalités matérielles\n- Moins performantes que les apps natives ou hybrides\n- Nécessite une connexion internet *(sauf PWA avancées)*\n\n---\n\n## III — Frameworks de développement hybride\n\n| Framework | Langage | Éditeur | Points forts |\n|-----------|---------|---------|-------------|\n| **Flutter** | Dart | Google | Performances proches du natif, UI très soignée |\n| **React Native** | JavaScript / TypeScript | Meta *(Facebook)* | Grande communauté, proche de React web |\n| **Ionic** | HTML / CSS / JS | Ionic Team | Basé sur les technologies web, facile à prendre en main |\n\n> 💡 **À retenir :** React Native est particulièrement pertinent si\n> tu connais déjà React — la logique est très similaire.\n\n---\n\n\n\n## 📚 À réviser\n\n- [ ] Connaître les 4 définitions clés par cœur\n- [ ] Savoir distinguer les 3 types d'applications avec avantages et limites\n- [ ] Associer chaque framework à son langage\n- [ ] Savoir expliquer pourquoi choisir hybride plutôt que natif\n\n## 🔗 Liens\n[[ICT218]]", "size": 3212}, {"filename": "ICT218 - Module 2 - Environnement et Outils.md", "slug": "ICT218 - Module 2 - Environnement et Outils", "title": "ICT218 - Module 2 : Environnement et Outils de Développement", "content": "# ICT218 - Module 2 : Environnement et Outils de Développement\n\n## 🛠️ Le SDK Flutter\nLe SDK (Software Development Kit) comprend :\n- **Framework Flutter** : Bibliothèque de widgets (Material/Cupertino).\n- **Dart SDK** : Langage de programmation.\n- **CLI Flutter** : Outil en ligne de commande.\n- **Flutter Doctor** : Outil de diagnostic.\n- **DevTools** : Débogage et profilage.\n\n## 🚀 Commandes Essentielles (CLI)\n| Commande | Rôle |\n| --- | --- |\n| `flutter doctor` | Vérifie l'état de l'installation |\n| `flutter create <nom>` | Crée un nouveau projet |\n| `flutter run` | Lance l'app (Hot Reload actif avec 'r') |\n| `flutter build apk` | Génère l'APK de production |\n| `flutter pub get` | Télécharge les dépendances (pubspec.yaml) |\n| `flutter clean` | Nettoie les caches de build |\n| `flutter devices` | Liste les appareils connectés |\n\n## 🩺 Diagnostic : Flutter Doctor\n- **Erreur Licences** : `flutter doctor --android-licenses`\n- **SDK manquant** : `flutter config --android-sdk <chemin>`\n- **Mode Verbeux** : `flutter doctor -v` (indispensable pour le débogage)\n\n## 📁 Structure d'un Projet\n- `lib/` : Code source Dart (**main.dart**).\n- `pubspec.yaml` : Configuration et dépendances.\n- `android/` / `ios/` : Projets natifs.\n- `test/` : Tests unitaires.\n\n## 💡 Astuces de Productivité\n- **r** : Hot Reload (mise à jour instantanée du code).\n- **R** : Hot Restart (redémarrage complet de l'app).\n- **Lancer un émulateur** : `flutter emulators --launch <id>`\n\n---\n#Cours #ICT218 #Flutter #Installation", "size": 1501}, {"filename": "ICT218.md", "slug": "ICT218", "title": "Développement d'Applications Mobiles", "content": "# ICT218 — Développement d'Applications Mobiles\n> **Enseignant** : NKOUANDOU | **Année** : 2025-2026 | **Niveau** : Licence 2 Informatique\n\n## 🗺️ Sommaire du Cours\n- [[ICT218 - Module 2 - Environnement et Outils]]\n- [ ] Module 3 - Premier projet Flutter (Structure, Widgets, Hot Reload)\n- [ ] Module 4 - Gestion d'état (Riverpod)\n- [ ] Module 5 - API & Données (Dio, JSON, GraphQL)\n- [ ] Module 6 - Firebase & Cloud Services\n- [ ] Module 7 - Composants Natifs (GPS, Caméra, Wi-Fi)\n\n## 🎯 Objectifs de Maîtrise\n- **Framework** : Flutter & Dart.\n- **State Management** : Riverpod (Provider, StateNotifier, FutureProvider).\n- **Network** : Dio, Sérialisation JSON, GraphQL.\n- **Backend** : Firebase (Firestore, Cloud Messaging).\n- **Hardware** : Caméra, GPS, Connectivité.\n\n## 📅 Tâches & Exercices\n- [ ] Exercice d'installation : `flutter doctor -v` sans erreur.\n- [ ] Premier projet : `td2_<nom>`.\n- [ ] Build Release : Générer un APK de production.\n\n---\n#Notes #Flutter #ICT218 #MobileDev", "size": 986}]}]};
 
-    // Lightweight markdown parser with Obsidian support
+    // Clean Markdown Renderer
     function renderMarkdown(md) {
       if (!md) return "";
       let html = md;
 
-      // Escape raw HTML tags for safety
+      // Escape raw HTML
       html = html.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
-      // Obsidian Callouts: > [!NOTE], > [!TIP], > [!WARNING], etc.
-      html = html.replace(/^&gt;\s*\[!(NOTE|INFO|TIP|WARNING|IMPORTANT|CAUTION)\]\s*(.*)$/gim, (match, type, title) => {
-        const cls = type.toLowerCase() === 'tip' ? 'tip' : (type.toLowerCase() === 'warning' || type.toLowerCase() === 'caution' ? 'warning' : 'note');
-        const icon = cls === 'tip' ? '💡' : (cls === 'warning' ? '⚠️' : 'ℹ️');
-        return `<div class="callout ${cls}"><div class="callout-title">${icon} ${title || type}</div>`;
+      // Obsidian Callouts
+      html = html.replace(/^&gt;\s*\[!(NOTE|INFO|TIP|WARNING|IMPORTANT|CAUTION)\]\s*(.*)$/gim, (m, type, t) => {
+        return `<blockquote style="border-left-color: #6366f1;"><strong>💡 ${t || type}</strong><br>`;
       });
 
       // Regular blockquotes
       html = html.replace(/^&gt;\s*(.*)$/gim, '<blockquote>$1</blockquote>');
 
-      // Close callouts if opened
-      html = html.replace(/<div class="callout ([^"]+)">([\s\S]*?)(?=(<div class="callout|<h[1-6]|<hr|$))/gi, (m) => m + '</div>');
-
-      // Fenced code blocks ```lang ... ```
-      html = html.replace(/```([a-z0-9_-]*)\n([\s\S]*?)```/gim, (match, lang, code) => {
-        return `<pre><button class="copy-btn" onclick="app.copyCode(this)">Copier</button><code>${code.trim()}</code></pre>`;
+      // Fenced code blocks with macOS header
+      html = html.replace(/```([a-z0-9_-]*)\n([\s\S]*?)```/gim, (m, lang, code) => {
+        return `<div class="code-box"><div class="code-header"><div class="mac-dots"><div class="mac-dot red"></div><div class="mac-dot yellow"></div><div class="mac-dot green"></div></div><button class="copy-pill" onclick="app.copyCode(this)">Copier</button></div><pre><code>${code.trim()}</code></pre></div>`;
       });
 
       // Inline code
       html = html.replace(/`([^`]+)`/g, '<code>$1</code>');
 
-      // Headers (# H1 to ###### H6)
+      // Headings
       html = html.replace(/^###### (.*$)/gim, '<h6>$1</h6>');
       html = html.replace(/^##### (.*$)/gim, '<h5>$1</h5>');
       html = html.replace(/^#### (.*$)/gim, '<h4>$1</h4>');
@@ -828,26 +926,25 @@
       html = html.replace(/\*\*([^\*]+)\*\*/g, '<strong>$1</strong>');
       html = html.replace(/\*([^\*]+)\*/g, '<em>$1</em>');
 
-      // Wikilinks: [[Target|Label]] or [[Target]]
-      html = html.replace(/\[\[([^\]\|]+)\|([^\]]+)\]\]/g, (match, target, label) => {
+      // Wikilinks
+      html = html.replace(/\[\[([^\]\|]+)\|([^\]]+)\]\]/g, (m, target, label) => {
         return `<a class="wikilink" onclick="app.openWikilink('${target.trim()}')">${label.trim()}</a>`;
       });
-      html = html.replace(/\[\[([^\]]+)\]\]/g, (match, target) => {
+      html = html.replace(/\[\[([^\]]+)\]\]/g, (m, target) => {
         return `<a class="wikilink" onclick="app.openWikilink('${target.trim()}')">${target.trim()}</a>`;
       });
 
-      // Markdown Tables
-      html = html.replace(/^\|(.+)\|\s*\n\|([\s\-:|]+)\|\s*\n((\|.*\|\s*\n?)*)/gim, (match, header, divider, rows) => {
-        const headers = header.split('|').filter(c => c.trim().length > 0).map(c => `<th>${c.trim()}</th>`).join('');
-        const rowLines = rows.trim().split('\n');
-        const bodyRows = rowLines.map(r => {
-          const cells = r.split('|').filter(c => c.trim().length > 0).map(c => `<td>${c.trim()}</td>`).join('');
-          return `<tr>${cells}</tr>`;
+      // Tables
+      html = html.replace(/^\|(.+)\|\s*\n\|([\s\-:|]+)\|\s*\n((\|.*\|\s*\n?)*)/gim, (m, header, div, rows) => {
+        const ths = header.split('|').filter(c => c.trim()).map(c => `<th>${c.trim()}</th>`).join('');
+        const trs = rows.trim().split('\n').map(r => {
+          const tds = r.split('|').filter(c => c.trim()).map(c => `<td>${c.trim()}</td>`).join('');
+          return `<tr>${tds}</tr>`;
         }).join('');
-        return `<table><thead><tr>${headers}</tr></thead><tbody>${bodyRows}</tbody></table>`;
+        return `<table><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table>`;
       });
 
-      // Unordered lists
+      // Lists
       html = html.replace(/^\s*-\s+(.*)$/gim, '<li>$1</li>');
       html = html.replace(/(<li>.*<\/li>)/gim, '<ul>$1</ul>');
       html = html.replace(/<\/ul>\s*<ul>/gim, '');
@@ -856,7 +953,7 @@
       html = html.split('\n\n').map(p => {
         p = p.trim();
         if (!p) return '';
-        if (p.startsWith('<h') || p.startsWith('<pre') || p.startsWith('<blockquote') || p.startsWith('<table') || p.startsWith('<ul') || p.startsWith('<div class="callout')) {
+        if (p.startsWith('<h') || p.startsWith('<div') || p.startsWith('<blockquote') || p.startsWith('<table') || p.startsWith('<ul')) {
           return p;
         }
         return `<p>${p.replace(/\n/g, '<br>')}</p>`;
@@ -869,9 +966,10 @@
       constructor() {
         this.currentView = 'l3';
         this.activeCourse = null;
-        this.activeNoteIndex = 0;
-        this.edtFilter = { day: 'Tous', group: 'Tous' };
+        this.activeNoteIdx = 0;
         this.searchQuery = '';
+        this.edtDay = 'Tous';
+        this.edtGroup = 'Tous';
         this.init();
       }
 
@@ -883,23 +981,16 @@
 
       toggleTheme() {
         document.documentElement.classList.toggle('light');
-        const isLight = document.documentElement.classList.contains('light');
-        localStorage.setItem('theme', isLight ? 'light' : 'dark');
+        localStorage.setItem('theme', document.documentElement.classList.contains('light') ? 'light' : 'dark');
       }
 
       setView(view) {
         this.currentView = view;
         this.closeReader();
-        const tabs = document.querySelectorAll('.tab-pill');
-        tabs.forEach(t => t.classList.remove('active'));
-        if (view === 'l3') tabs[0].classList.add('active');
-        if (view === 'edt') tabs[1].classList.add('active');
-        if (view === 'l2') tabs[2].classList.add('active');
+        document.getElementById('tabL3').classList.toggle('active', view === 'l3');
+        document.getElementById('tabEdt').classList.toggle('active', view === 'edt');
+        document.getElementById('tabL2').classList.toggle('active', view === 'l2');
         this.render();
-      }
-
-      showHome() {
-        this.setView('l3');
       }
 
       render() {
@@ -908,270 +999,237 @@
         container.style.display = 'block';
 
         if (this.currentView === 'l3') {
-          container.innerHTML = this.renderCourseView(DATA.l3, 'Licence 3 (Semestre 1)', true);
+          container.innerHTML = this.renderCoursesView(DATA.l3, 'Licence 3 (Semestre 1)', true);
         } else if (this.currentView === 'l2') {
-          container.innerHTML = this.renderCourseView(DATA.l2, 'Archives Licence 2 (L2)', false);
+          container.innerHTML = this.renderCoursesView(DATA.l2, 'Archives Licence 2 (L2)', false);
         } else if (this.currentView === 'edt') {
           container.innerHTML = this.renderTimetableView();
         }
       }
 
-      renderCourseView(courses, title, isL3) {
+      renderCoursesView(courses, title, isL3) {
         let filtered = courses;
         if (this.searchQuery) {
           const q = this.searchQuery.toLowerCase();
           filtered = courses.filter(c => c.code.toLowerCase().includes(q) || c.title.toLowerCase().includes(q) || (c.prof && c.prof.toLowerCase().includes(q)));
         }
 
-        let todayHtml = '';
-        if (isL3) {
-          todayHtml = this.renderTodayWidget();
-        }
+        let todayHtml = isL3 ? this.renderTodayBanner() : '';
 
         const cards = filtered.map(c => `
-          <div class="course-card" onclick="app.openCourse('${c.code}', '${c.level}')">
-            <div class="card-top">
-              <div class="card-badges">
-                <span class="code-badge">${c.code}</span>
-                <span class="count-badge">📄 ${c.notes_count} note${c.notes_count > 1 ? 's' : ''}</span>
+          <div class="card" onclick="app.openCourse('${c.code}', '${c.level}')">
+            <div>
+              <div class="card-meta-row">
+                <div class="card-icon-code">
+                  <span class="card-emoji">${c.icon}</span>
+                  <span class="card-code">${c.code}</span>
+                </div>
+                <span class="card-tag">${c.tag}</span>
               </div>
-              <h3 class="course-title">${c.title}</h3>
-              ${c.prof ? `<p class="course-prof">👨‍🏫 Prof. ${c.prof}</p>` : ''}
+              <h4 class="card-title">${c.title}</h4>
+              <p class="card-prof">👨‍🏫 ${c.prof ? 'Prof. ' + c.prof : 'Enseignant UY1'}</p>
             </div>
-            <div class="card-footer">
-              <span>Consulter le cours</span>
-              <span>→</span>
+            <div class="card-bottom">
+              <span class="card-notes-count">📄 ${c.notes_count} note${c.notes_count > 1 ? 's' : ''}</span>
+              <span class="card-btn-open">Consulter <span>→</span></span>
             </div>
           </div>
         `).join('');
 
         return `
-          <div class="hero-banner">
-            <div class="hero-title">
+          <div class="hero-card">
+            <div class="hero-left">
               <h2>${title}</h2>
-              <p>${isL3 ? 'Année académique 2026-2027 • Département d'Informatique' : 'Notes archivées de la 2ème année'}</p>
+              <p>${isL3 ? 'Espace officiel de cours pour le premier semestre • Salle S107 • Université de Yaoundé I' : 'Consultez les notes et ressources de votre deuxième année'}</p>
             </div>
-            <div class="hero-stats">
-              <div class="stat-chip">
-                <div class="stat-num">${filtered.length}</div>
-                <div class="stat-label">Matières</div>
+            <div class="hero-badges">
+              <div class="glass-chip">
+                <div class="num">${filtered.length}</div>
+                <div class="lbl">Matières</div>
               </div>
             </div>
           </div>
 
           ${todayHtml}
 
-          <h3 class="section-title">📚 Toutes les matières</h3>
-          <div class="course-grid">
+          <div class="grid-header">
+            <h3>📚 Liste des Unités d'Enseignement</h3>
+          </div>
+          <div class="courses-grid">
             ${cards || '<p style="color:var(--text-muted); grid-column:1/-1;">Aucun cours trouvé pour cette recherche.</p>'}
           </div>
         `;
       }
 
-      renderTodayWidget() {
+      renderTodayBanner() {
         const days = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
         const today = days[new Date().getDay()];
-        
-        // Schedule data for L3
+
         const schedule = {
           'Lundi': [
-            { time: '08h00 – 11h00', code: 'ENG303 / FRA303', group: 'G1', room: 'S107' },
-            { time: '12h00 – 15h00', code: 'ICT307', group: 'G1', room: 'S107' },
-            { time: '15h00 – 18h00', code: 'ICT305', group: 'G2', room: 'S107' }
+            { time: '08h00 – 11h00', code: 'ENG303 / FRA303', group: 'G1' },
+            { time: '12h00 – 15h00', code: 'ICT307', group: 'G1' },
+            { time: '15h00 – 18h00', code: 'ICT305', group: 'G2' }
           ],
           'Mardi': [
-            { time: '08h00 – 11h00', code: 'ICT313 / ICT315', group: 'G2', room: 'S107' },
-            { time: '12h00 – 15h00', code: 'ICT301', group: 'G1', room: 'S107' },
-            { time: '15h00 – 18h00', code: 'ICT317', group: 'G1', room: 'S107' }
+            { time: '08h00 – 11h00', code: 'ICT313 / ICT315', group: 'G2' },
+            { time: '12h00 – 15h00', code: 'ICT301', group: 'G1' },
+            { time: '15h00 – 18h00', code: 'ICT317', group: 'G1' }
           ],
           'Mercredi': [
-            { time: '08h00 – 11h00', code: 'ICT317', group: 'G2', room: 'S107' },
-            { time: '12h00 – 15h00', code: 'ICT303', group: 'G2', room: 'S107' },
-            { time: '15h00 – 18h00', code: 'ICT303', group: 'G1', room: 'S107' }
+            { time: '08h00 – 11h00', code: 'ICT317', group: 'G2' },
+            { time: '12h00 – 15h00', code: 'ICT303', group: 'G2' },
+            { time: '15h00 – 18h00', code: 'ICT303', group: 'G1' }
           ],
           'Jeudi': [
-            { time: '08h00 – 11h00', code: 'ICT300', group: 'G1', room: 'S107' },
-            { time: '12h00 – 15h00', code: 'ICT307', group: 'G2', room: 'S107' },
-            { time: '15h00 – 18h00', code: 'ENG303 / FRA303', group: 'G2', room: 'S107' }
+            { time: '08h00 – 11h00', code: 'ICT300', group: 'G1' },
+            { time: '12h00 – 15h00', code: 'ICT307', group: 'G2' },
+            { time: '15h00 – 18h00', code: 'ENG303 / FRA303', group: 'G2' }
           ],
           'Vendredi': [
-            { time: '08h00 – 11h00', code: 'ICT305', group: 'G1', room: 'S107' },
-            { time: '12h00 – 15h00', code: 'ICT313 / ICT315', group: 'G1', room: 'S107' },
-            { time: '15h00 – 18h00', code: 'ICT300', group: 'G2', room: 'S107' }
+            { time: '08h00 – 11h00', code: 'ICT305', group: 'G1' },
+            { time: '12h00 – 15h00', code: 'ICT313 / ICT315', group: 'G1' },
+            { time: '15h00 – 18h00', code: 'ICT300', group: 'G2' }
           ],
           'Samedi': [
-            { time: '08h00 – 11h00', code: 'ICT301', group: 'G2', room: 'S107' },
-            { time: '12h00 – 15h00', code: 'ICT300', group: 'G3', room: 'S107' },
-            { time: '15h00 – 18h00', code: 'ICT300', group: 'G4', room: 'S107' }
+            { time: '08h00 – 11h00', code: 'ICT301', group: 'G2' },
+            { time: '12h00 – 15h00', code: 'ICT300', group: 'G3' },
+            { time: '15h00 – 18h00', code: 'ICT300', group: 'G4' }
           ]
         };
 
-        const todayCourses = schedule[today] || [];
-        const items = todayCourses.map(item => `
-          <div class="class-item" onclick="app.openWikilink('${item.code.split('/')[0].trim()}')">
-            <span class="class-time">⏰ ${item.time}</span>
-            <div class="class-code">${item.code}</div>
-            <div class="class-info">
-              <span>Groupe: <strong>${item.group}</strong></span>
-              <span>Salle: <strong>${item.room}</strong></span>
+        const todayList = schedule[today] || [];
+        const items = todayList.map(item => `
+          <div class="today-item" onclick="app.openWikilink('${item.code.split('/')[0].trim()}')">
+            <span class="today-time-badge">⏰ ${item.time}</span>
+            <div class="today-title">${item.code}</div>
+            <div class="today-footer">
+              <span>Groupe : <strong>${item.group}</strong></span>
+              <span style="color:var(--primary); font-weight:700;">Accéder →</span>
             </div>
           </div>
         `).join('');
 
         return `
-          <div class="today-card">
-            <div class="today-header">
-              <h3>📅 Planning d'Aujourd'hui (${today})</h3>
-              <span style="font-size:0.8rem; color:var(--text-muted);">Salle S107</span>
+          <div class="today-section">
+            <div class="today-top">
+              <h3>⚡ Planning d'Aujourd'hui (${today})</h3>
+              <span class="room-badge">📍 Salle S107</span>
             </div>
-            ${items ? `<div class="today-classes">${items}</div>` : '<p style="color:var(--text-muted); font-size:0.9rem;">Pas de cours prévu aujourd'hui. Bonnes révisions !</p>'}
+            ${items ? `<div class="today-grid">${items}</div>` : '<p style="color:var(--text-muted);">Aucun cours prévu aujourd'hui. Bonnes révisions !</p>'}
           </div>
         `;
       }
 
       renderTimetableView() {
-        const scheduleData = [
-          { time: '8h00 – 11h00', day: 'Lundi', code: 'ENG303 / FRA303', group: 'G1', room: 'S107' },
+        const schedule = [
+          { time: '08h00 – 11h00', day: 'Lundi', code: 'ENG303 / FRA303', group: 'G1', room: 'S107' },
           { time: '12h00 – 15h00', day: 'Lundi', code: 'ICT307', group: 'G1', room: 'S107' },
           { time: '15h00 – 18h00', day: 'Lundi', code: 'ICT305', group: 'G2', room: 'S107' },
 
-          { time: '8h00 – 11h00', day: 'Mardi', code: 'ICT313 / ICT315', group: 'G2', room: 'S107' },
+          { time: '08h00 – 11h00', day: 'Mardi', code: 'ICT313 / ICT315', group: 'G2', room: 'S107' },
           { time: '12h00 – 15h00', day: 'Mardi', code: 'ICT301', group: 'G1', room: 'S107' },
           { time: '15h00 – 18h00', day: 'Mardi', code: 'ICT317', group: 'G1', room: 'S107' },
 
-          { time: '8h00 – 11h00', day: 'Mercredi', code: 'ICT317', group: 'G2', room: 'S107' },
+          { time: '08h00 – 11h00', day: 'Mercredi', code: 'ICT317', group: 'G2', room: 'S107' },
           { time: '12h00 – 15h00', day: 'Mercredi', code: 'ICT303', group: 'G2', room: 'S107' },
           { time: '15h00 – 18h00', day: 'Mercredi', code: 'ICT303', group: 'G1', room: 'S107' },
 
-          { time: '8h00 – 11h00', day: 'Jeudi', code: 'ICT300', group: 'G1', room: 'S107' },
+          { time: '08h00 – 11h00', day: 'Jeudi', code: 'ICT300', group: 'G1', room: 'S107' },
           { time: '12h00 – 15h00', day: 'Jeudi', code: 'ICT307', group: 'G2', room: 'S107' },
           { time: '15h00 – 18h00', day: 'Jeudi', code: 'ENG303 / FRA303', group: 'G2', room: 'S107' },
 
-          { time: '8h00 – 11h00', day: 'Vendredi', code: 'ICT305', group: 'G1', room: 'S107' },
+          { time: '08h00 – 11h00', day: 'Vendredi', code: 'ICT305', group: 'G1', room: 'S107' },
           { time: '12h00 – 15h00', day: 'Vendredi', code: 'ICT313 / ICT315', group: 'G1', room: 'S107' },
           { time: '15h00 – 18h00', day: 'Vendredi', code: 'ICT300', group: 'G2', room: 'S107' },
 
-          { time: '8h00 – 11h00', day: 'Samedi', code: 'ICT301', group: 'G2', room: 'S107' },
+          { time: '08h00 – 11h00', day: 'Samedi', code: 'ICT301', group: 'G2', room: 'S107' },
           { time: '12h00 – 15h00', day: 'Samedi', code: 'ICT300', group: 'G3', room: 'S107' },
           { time: '15h00 – 18h00', day: 'Samedi', code: 'ICT300', group: 'G4', room: 'S107' }
         ];
 
-        let filtered = scheduleData;
-        if (this.edtFilter.day !== 'Tous') {
-          filtered = filtered.filter(s => s.day === this.edtFilter.day);
-        }
-        if (this.edtFilter.group !== 'Tous') {
-          filtered = filtered.filter(s => s.group === this.edtFilter.group);
-        }
+        let filtered = schedule;
+        if (this.edtDay !== 'Tous') filtered = filtered.filter(s => s.day === this.edtDay);
+        if (this.edtGroup !== 'Tous') filtered = filtered.filter(s => s.group === this.edtGroup);
 
         const days = ['Tous', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
         const dayPills = days.map(d => `
-          <button class="filter-btn ${this.edtFilter.day === d ? 'active' : ''}" onclick="app.setDayFilter('${d}')">${d}</button>
+          <button class="pill-btn ${this.edtDay === d ? 'active' : ''}" onclick="app.setEdtDay('${d}')">${d}</button>
         `).join('');
 
         const groups = ['Tous', 'G1', 'G2', 'G3', 'G4'];
         const groupPills = groups.map(g => `
-          <button class="filter-btn ${this.edtFilter.group === g ? 'active' : ''}" onclick="app.setGroupFilter('${g}')">${g}</button>
+          <button class="pill-btn ${this.edtGroup === g ? 'active' : ''}" onclick="app.setEdtGroup('${g}')">${g}</button>
         `).join('');
 
-        const rows = filtered.map(item => `
-          <tr>
-            <td><strong>${item.day}</strong></td>
-            <td><span style="font-family:var(--font-mono); font-weight:600; color:var(--text-muted);">${item.time}</span></td>
-            <td>
-              ${item.code.split('/').map(c => `<span class="edt-course-chip" onclick="app.openWikilink('${c.trim()}')">${c.trim()}</span>`).join(' / ')}
-            </td>
-            <td><span style="font-weight:700;">${item.group}</span></td>
-            <td><span style="color:var(--accent); font-weight:600;">${item.room}</span></td>
-          </tr>
+        const cards = filtered.map(item => `
+          <div class="edt-card">
+            <div class="edt-card-top">
+              <span class="edt-day-badge">${item.day}</span>
+              <span class="edt-time-badge">${item.time}</span>
+            </div>
+            <div class="edt-course-name" onclick="app.openWikilink('${item.code.split('/')[0].trim()}')">
+              ${item.code}
+            </div>
+            <div class="edt-meta-line">
+              <span>Groupe : <strong>${item.group}</strong></span>
+              <span style="color:var(--accent); font-weight:700;">📍 ${item.room}</span>
+            </div>
+          </div>
         `).join('');
 
         return `
-          <div class="hero-banner">
-            <div class="hero-title">
-              <h2>📅 Emploi du Temps Semestre 1 (L3)</h2>
-              <p>Filière ICT4D • Salle S107 • Année Académique 2026-2027</p>
+          <div class="hero-card">
+            <div class="hero-left">
+              <h2>📅 Emploi du Temps Semestre 1</h2>
+              <p>Filière ICT4D-ICTL3 • Salle S107 • Année 2026-2027</p>
             </div>
           </div>
 
-          <div class="timetable-controls">
-            <span style="font-size:0.85rem; font-weight:700; color:var(--text-sub);">Jour :</span>
-            ${dayPills}
-          </div>
+          <div class="timetable-wrap">
+            <div style="font-size:0.85rem; font-weight:700; color:var(--text-sub); margin-bottom:0.5rem;">Filtrer par jour :</div>
+            <div class="filter-pills-row">${dayPills}</div>
 
-          <div class="timetable-controls">
-            <span style="font-size:0.85rem; font-weight:700; color:var(--text-sub);">Groupe :</span>
-            ${groupPills}
-          </div>
+            <div style="font-size:0.85rem; font-weight:700; color:var(--text-sub); margin-bottom:0.5rem;">Filtrer par groupe :</div>
+            <div class="filter-pills-row">${groupPills}</div>
 
-          <div class="edt-table-wrap">
-            <table class="edt-table">
-              <thead>
-                <tr>
-                  <th>Jour</th>
-                  <th>Horaire</th>
-                  <th>Cours</th>
-                  <th>Groupe</th>
-                  <th>Salle</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${rows || '<tr><td colspan="5" style="text-align:center; color:var(--text-muted);">Aucun cours pour ce filtre.</td></tr>'}
-              </tbody>
-            </table>
+            <div class="edt-cards-list">
+              ${cards || '<p style="color:var(--text-muted); grid-column:1/-1;">Aucun cours correspondant à ce filtre.</p>'}
+            </div>
           </div>
         `;
       }
 
-      setDayFilter(day) {
-        this.edtFilter.day = day;
-        this.render();
-      }
-
-      setGroupFilter(group) {
-        this.edtFilter.group = group;
-        this.render();
-      }
+      setEdtDay(day) { this.edtDay = day; this.render(); }
+      setEdtGroup(g) { this.edtGroup = g; this.render(); }
 
       openCourse(code, level) {
         const pool = level === 'L3' ? DATA.l3 : DATA.l2;
-        const course = pool.find(c => c.code === code);
-        if (!course) return;
-
-        this.activeCourse = course;
-        this.activeNoteIndex = 0;
+        const c = pool.find(item => item.code === code);
+        if (!c) return;
+        this.activeCourse = c;
+        this.activeNoteIdx = 0;
         this.showReader();
       }
 
       openWikilink(target) {
         target = target.trim();
-        // Check L3
         let found = DATA.l3.find(c => c.code === target);
-        let level = 'L3';
+        let lvl = 'L3';
         if (!found) {
           found = DATA.l2.find(c => c.code === target);
-          level = 'L2';
+          lvl = 'L2';
         }
         if (found) {
-          this.openCourse(found.code, level);
+          this.openCourse(found.code, lvl);
           return;
         }
 
-        // Check inside current course notes
-        if (this.activeCourse) {
-          const noteIdx = this.activeCourse.notes.findIndex(n => n.slug === target || n.filename === target + '.md');
-          if (noteIdx !== -1) {
-            this.selectNote(noteIdx);
-            return;
-          }
-        }
-
-        // Global search note
         for (const c of [...DATA.l3, ...DATA.l2]) {
-          const nIdx = c.notes.findIndex(n => n.slug === target || n.filename === target + '.md');
-          if (nIdx !== -1) {
+          const idx = c.notes.findIndex(n => n.slug === target || n.filename === target + '.md');
+          if (idx !== -1) {
             this.activeCourse = c;
-            this.activeNoteIndex = nIdx;
+            this.activeNoteIdx = idx;
             this.showReader();
             return;
           }
@@ -1184,33 +1242,31 @@
         reader.style.display = 'block';
 
         const c = this.activeCourse;
-        document.getElementById('readerCourseTitle').innerText = `${c.code} — ${c.title}`;
-        document.getElementById('readerCourseSub').innerText = `${c.level} • ${c.prof ? 'Prof. ' + c.prof + ' • ' : ''}${c.notes.length} note(s)`;
+        document.getElementById('readerTitle').innerText = `${c.icon} ${c.code} — ${c.title}`;
+        document.getElementById('readerSub').innerText = `${c.level} • ${c.prof ? 'Prof. ' + c.prof + ' • ' : ''}${c.notes.length} note(s)`;
 
-        // Chapters list
-        const list = document.getElementById('chapterList');
+        const list = document.getElementById('docList');
         list.innerHTML = c.notes.map((n, idx) => `
-          <li class="chapter-link ${idx === this.activeNoteIndex ? 'active' : ''}" onclick="app.selectNote(${idx})">
+          <li class="doc-nav-item ${idx === this.activeNoteIdx ? 'active' : ''}" onclick="app.selectNote(${idx})">
             📄 ${n.slug}
           </li>
         `).join('');
 
-        this.renderNoteContent();
+        this.renderDoc();
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
 
       selectNote(idx) {
-        this.activeNoteIndex = idx;
-        const links = document.querySelectorAll('.chapter-link');
-        links.forEach((l, i) => l.classList.toggle('active', i === idx));
-        this.renderNoteContent();
+        this.activeNoteIdx = idx;
+        const items = document.querySelectorAll('.doc-nav-item');
+        items.forEach((it, i) => it.classList.toggle('active', i === idx));
+        this.renderDoc();
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
 
-      renderNoteContent() {
-        const note = this.activeCourse.notes[this.activeNoteIndex];
-        const out = document.getElementById('mdOutput');
-        out.innerHTML = renderMarkdown(note.content);
+      renderDoc() {
+        const note = this.activeCourse.notes[this.activeNoteIdx];
+        document.getElementById('docMarkdown').innerHTML = renderMarkdown(note.content);
       }
 
       closeReader() {
@@ -1228,10 +1284,9 @@
       }
 
       copyCode(btn) {
-        const pre = btn.parentElement;
-        const code = pre.querySelector('code');
+        const pre = btn.closest('.code-box').querySelector('code');
         if (code) {
-          navigator.clipboard.writeText(code.innerText).then(() => {
+          navigator.clipboard.writeText(pre.innerText).then(() => {
             btn.innerText = 'Copié !';
             setTimeout(() => btn.innerText = 'Copier', 2000);
           });
@@ -1240,8 +1295,6 @@
     }
 
     const app = new App();
-
-    // Check saved theme
     if (localStorage.getItem('theme') === 'light') {
       document.documentElement.classList.add('light');
     }
