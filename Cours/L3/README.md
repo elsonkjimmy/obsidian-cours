@@ -16,6 +16,7 @@ Dossier dédié aux cours et ressources de Licence 3.
 - [[ICT300]]
 - [[ICT301]]
 - [[ICT303]]
+- [[ICT304]]
 - [[ICT305]]
 - [[ICT307]]
 - [[ICT313]]

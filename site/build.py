@@ -16,6 +16,7 @@ COURSE_META = {
     "ICT300": {"name": "Bases de Données Avancées", "icon": "💾", "color": "indigo", "tag": "Data & Backend"},
     "ICT301": {"name": "Software & System Security", "icon": "🛡️", "color": "rose", "tag": "Cybersécurité"},
     "ICT303": {"name": "Réseaux & Télécommunications", "icon": "🌐", "color": "cyan", "tag": "Réseaux"},
+    "ICT304": {"name": "Architecture des Ordinateurs & Systèmes", "icon": "🖥️", "color": "blue", "tag": "Architecture"},
     "ICT305": {"name": "Développement d'Applications Mobiles", "icon": "📱", "color": "emerald", "tag": "Mobile"},
     "ICT307": {"name": "Génie Logiciel & Conception", "icon": "⚙️", "color": "amber", "tag": "Software Eng."},
     "ICT313": {"name": "Systèmes & Architectures Distribuées", "icon": "⚡", "color": "blue", "tag": "Distributed Sys"},
