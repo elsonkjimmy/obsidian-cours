@@ -72,26 +72,34 @@ def parse_courses(level_dir, level_label):
             notes = []
             main_note = None
 
-            for f in sorted(os.listdir(item_path)):
-                if f.endswith(".md"):
-                    fp = os.path.join(item_path, f)
-                    with open(fp, "r", encoding="utf-8") as fo:
-                        content = fo.read()
-                    
-                    title, prof, sem = extract_metadata(content, f[:-3])
-                    note_info = {
-                        "filename": f,
-                        "slug": f[:-3],
-                        "title": title,
-                        "content": content,
-                        "size": len(content)
-                    }
-                    notes.append(note_info)
-                    if f == course_code + ".md":
-                        main_note = note_info
+            md_files = []
+            for root, dirs, files in os.walk(item_path):
+                dirs.sort()
+                for f in sorted(files):
+                    if f.endswith(".md"):
+                        md_files.append((os.path.join(root, f), f))
+
+            for fp, f in md_files:
+                with open(fp, "r", encoding="utf-8") as fo:
+                    content = fo.read()
+                
+                title, prof, sem = extract_metadata(content, f[:-3])
+                note_info = {
+                    "filename": f,
+                    "slug": f[:-3],
+                    "title": title,
+                    "content": content,
+                    "size": len(content)
+                }
+                notes.append(note_info)
+                if f == course_code + ".md":
+                    main_note = note_info
 
             if notes:
-                if not main_note:
+                if main_note and notes and notes[0] != main_note:
+                    notes.remove(main_note)
+                    notes.insert(0, main_note)
+                elif not main_note:
                     main_note = notes[0]
                 
                 c_title, c_prof, c_sem = extract_metadata(main_note["content"], course_code)
