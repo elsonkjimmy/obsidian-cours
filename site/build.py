@@ -40,7 +40,7 @@ def extract_metadata(text, fallback_title):
     title = fallback_title
     prof = ""
     semester = ""
-    
+
     lines = text.splitlines()
     for line in lines:
         line_s = line.strip()
@@ -50,14 +50,52 @@ def extract_metadata(text, fallback_title):
                 parts = title.split("—", 1)
                 title = parts[1].strip() if len(parts) > 1 else title
         elif line_s.startswith(">") and "Professeur" in line_s:
-            m = re.search(r"Professeur\s*:\s*([^\|>]+)", line_s)
+            clean_line = line_s.replace("**", "")
+            m = re.search(r"Professeur\s*:\s*([^\|>]+)", clean_line)
             if m and m.group(1).strip():
                 prof = m.group(1).strip()
-            m_sem = re.search(r"Semestre\s*([0-9])", line_s)
+            m_sem = re.search(r"Semestre\s*([0-9])", clean_line)
             if m_sem:
                 semester = "Semestre " + m_sem.group(1).strip()
 
     return title, prof, semester
+
+
+def parse_timetable():
+    edt_path = os.path.join(ROOT_DIR, "Emploi du temps", "EDT-S1.md")
+    if not os.path.exists(edt_path):
+        return []
+
+    with open(edt_path, "r", encoding="utf-8") as f:
+        lines = f.read().splitlines()
+
+    slots = []
+    current_time = ""
+    for line in lines:
+        s = line.strip()
+        if s.startswith("## "):
+            # Remove leading emoji/symbols and keep time range
+            t = re.sub(r"^##\s*[^\w\d]*", "", s).strip()
+            current_time = t
+        elif s.startswith("|") and not s.startswith("| Jour") and not s.startswith("| :---") and not s.startswith("|---"):
+            parts = [p.strip() for p in s.strip("|").split("|")]
+            if len(parts) >= 4 and current_time:
+                day = parts[0].replace("**", "").strip()
+                raw_course = parts[1]
+                codes = re.findall(r"\[\[([^\]]+)\]\]", raw_course)
+                display_code = re.sub(r"\[\[([^\]]+)\]\]", r"\1", raw_course).strip()
+                group = parts[2].replace("**", "").strip()
+                room = parts[3].replace("**", "").strip()
+                slots.append({
+                    "time": current_time,
+                    "day": day,
+                    "code": display_code,
+                    "codes": codes if codes else [display_code],
+                    "group": group,
+                    "room": room
+                })
+    return slots
+
 
 def parse_courses(level_dir, level_label):
     courses = []
@@ -82,14 +120,25 @@ def parse_courses(level_dir, level_label):
             for fp, f in md_files:
                 with open(fp, "r", encoding="utf-8") as fo:
                     content = fo.read()
-                
+
+                rel_path = os.path.relpath(fp, item_path).replace("\\", "/")
+                folder = os.path.dirname(rel_path)
+                if folder == ".":
+                    folder = ""
+
                 title, prof, sem = extract_metadata(content, f[:-3])
+                words = len(re.findall(r"\w+", content))
+                read_time = max(1, round(words / 200))
+
                 note_info = {
                     "filename": f,
                     "slug": f[:-3],
+                    "rel_path": rel_path,
+                    "folder": folder,
                     "title": title,
                     "content": content,
-                    "size": len(content)
+                    "size": len(content),
+                    "read_time": read_time
                 }
                 notes.append(note_info)
                 if f == course_code + ".md":
@@ -101,13 +150,23 @@ def parse_courses(level_dir, level_label):
                     notes.insert(0, main_note)
                 elif not main_note:
                     main_note = notes[0]
-                
+
                 c_title, c_prof, c_sem = extract_metadata(main_note["content"], course_code)
                 meta = COURSE_META.get(course_code, {"name": c_title, "icon": "📖", "color": "indigo", "tag": "Cours"})
-                
+
                 final_title = meta["name"]
                 if c_title and c_title != course_code and c_title != "Nom du cours":
                     final_title = c_title
+
+                # Determine if course has real notes beyond the empty template
+                has_content = len(notes) > 1 or (
+                    len(main_note["content"].strip()) > 320 and "#### Notes\n\n\n" not in main_note["content"]
+                )
+
+                folders = []
+                for n in notes:
+                    if n["folder"] and n["folder"] not in folders:
+                        folders.append(n["folder"])
 
                 courses.append({
                     "code": course_code,
@@ -118,15 +177,19 @@ def parse_courses(level_dir, level_label):
                     "color": meta["color"],
                     "tag": meta["tag"],
                     "notes_count": len(notes),
+                    "chapters_count": len(folders),
+                    "has_content": has_content,
                     "notes": notes
                 })
 
     return courses
 
+
 def build_data():
     return {
         "l3": parse_courses("L3", "L3"),
-        "l2": parse_courses("L2", "L2")
+        "l2": parse_courses("L2", "L2"),
+        "timetable": parse_timetable()
     }
 
 def generate_html(data):
