@@ -208,6 +208,12 @@ def generate_html(data):
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/mermaid@10.9.3/dist/mermaid.min.js" crossorigin="anonymous"></script>
+  <script>
+    if (localStorage.getItem('theme') === 'light') {
+      document.documentElement.classList.add('light');
+      document.documentElement.classList.remove('dark');
+    }
+  </script>
   <style>
     :root {
       --bg: #07090e;
@@ -1094,6 +1100,207 @@ def generate_html(data):
       box-shadow: var(--shadow-card);
     }
 
+    /* Course Status & Progress */
+    .card-status-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .status-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.2rem 0.55rem;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+    .status-rich {
+      background: var(--accent-light);
+      color: var(--accent);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+    }
+    .status-empty {
+      background: var(--bg-surface);
+      color: var(--text-sub);
+      border: 1px solid var(--border);
+    }
+    .card-progress {
+      height: 4px;
+      background: var(--border);
+      border-radius: 9999px;
+      overflow: hidden;
+      margin-top: 0.75rem;
+    }
+    .card-progress-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 9999px;
+      transition: width 0.3s ease;
+    }
+
+    /* Timetable Clickable Chips & Modal */
+    .edt-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin: 0.35rem 0 0.65rem;
+    }
+    .edt-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.35rem 0.7rem;
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .edt-chip:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-light);
+    }
+    .btn-outline {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.55rem 1rem;
+      border-radius: var(--radius-sm);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn-outline:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+    .modal-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      max-width: 960px;
+      width: 100%;
+      max-height: 90vh;
+      overflow: auto;
+      padding: 1.25rem;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+    .modal-card img {
+      width: 100%;
+      border-radius: var(--radius);
+      display: block;
+    }
+
+    /* Mobile Bottom Navigation */
+    .mobile-bottom-nav {
+      display: none;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 60;
+      background: rgba(14, 18, 27, 0.92);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid var(--border);
+      padding: 0.4rem 0.5rem calc(0.4rem + env(safe-area-inset-bottom));
+      justify-content: space-around;
+    }
+    html.light .mobile-bottom-nav {
+      background: rgba(255, 255, 255, 0.94);
+    }
+    .mobile-nav-btn {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.15rem;
+      padding: 0.4rem 0.25rem;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.7rem;
+      font-weight: 700;
+      cursor: pointer;
+      border-radius: var(--radius-sm);
+    }
+    .mobile-nav-btn.active {
+      color: var(--primary);
+    }
+    .mobile-nav-btn .m-icon {
+      font-size: 1.15rem;
+      line-height: 1.1;
+    }
+
+    @media (max-width: 768px) {
+      .header-inner {
+        padding: 0.7rem 1rem;
+        gap: 0.75rem;
+      }
+      .brand-info p {
+        display: none;
+      }
+      .brand-badge {
+        width: 36px;
+        height: 36px;
+        font-size: 1.1rem;
+      }
+      .main-body {
+        padding: 1.25rem 1rem 5.5rem;
+      }
+      .nav-tabs {
+        display: none;
+      }
+      .mobile-bottom-nav {
+        display: flex;
+      }
+      .hero-card {
+        padding: 1.35rem;
+      }
+      .hero-left h2 {
+        font-size: 1.4rem;
+      }
+      .courses-grid, .edt-cards-list {
+        grid-template-columns: 1fr;
+      }
+      .today-section, .timetable-wrap {
+        padding: 1.25rem;
+      }
+      .footer {
+        padding-bottom: 5.5rem;
+      }
+    }
+
     /* Footer */
     .footer {
       border-top: 1px solid var(--border);
@@ -1175,6 +1382,37 @@ def generate_html(data):
   <footer class="footer">
     <p>🎓 Espace de travail universitaire • Filière ICT4D • Département d'Informatique • Université de Yaoundé I</p>
   </footer>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="mobile-bottom-nav" aria-label="Navigation mobile">
+    <button class="mobile-nav-btn active" id="mTabL3" onclick="app.setView('l3')">
+      <span class="m-icon">📚</span>
+      <span>L3 Cours</span>
+    </button>
+    <button class="mobile-nav-btn" id="mTabEdt" onclick="app.setView('edt')">
+      <span class="m-icon">📅</span>
+      <span>EDT S107</span>
+    </button>
+    <button class="mobile-nav-btn" id="mTabL2" onclick="app.setView('l2')">
+      <span class="m-icon">🗄️</span>
+      <span>Archives L2</span>
+    </button>
+    <button class="mobile-nav-btn" onclick="app.focusSearch()">
+      <span class="m-icon">🔍</span>
+      <span>Chercher</span>
+    </button>
+  </nav>
+
+  <!-- Official Timetable Image Modal -->
+  <div class="modal-backdrop" id="edtImageModal" onclick="if(event.target===this) app.closeEdtModal()">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 style="font-weight:800;">📅 Emploi du Temps Officiel — ICTL3 S1</h3>
+        <button class="btn-outline" onclick="app.closeEdtModal()">✕ Fermer</button>
+      </div>
+      <img src="assets/EDT-ICTL3-S1.png" alt="Emploi du temps officiel ICTL3 Semestre 1" loading="lazy">
+    </div>
+  </div>
 
   <script>
     const DATA = """ + data_json + """;
@@ -1457,7 +1695,28 @@ def generate_html(data):
 
       toggleTheme() {
         document.documentElement.classList.toggle('light');
-        localStorage.setItem('theme', document.documentElement.classList.contains('light') ? 'light' : 'dark');
+        const isLight = document.documentElement.classList.contains('light');
+        document.documentElement.classList.toggle('dark', !isLight);
+        localStorage.setItem('theme', isLight ? 'light' : 'dark');
+        if (document.getElementById('readerView').style.display === 'block') {
+          this.renderMathAndDiagrams(document.getElementById('docMarkdown'));
+        }
+      }
+
+      focusSearch() {
+        const input = document.getElementById('globalSearch');
+        if (input) {
+          input.focus();
+          input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }
+
+      openEdtModal() {
+        document.getElementById('edtImageModal').classList.add('open');
+      }
+
+      closeEdtModal() {
+        document.getElementById('edtImageModal').classList.remove('open');
       }
 
       setView(view) {
@@ -1466,6 +1725,12 @@ def generate_html(data):
         document.getElementById('tabL3').classList.toggle('active', view === 'l3');
         document.getElementById('tabEdt').classList.toggle('active', view === 'edt');
         document.getElementById('tabL2').classList.toggle('active', view === 'l2');
+        const mL3 = document.getElementById('mTabL3');
+        const mEdt = document.getElementById('mTabEdt');
+        const mL2 = document.getElementById('mTabL2');
+        if (mL3) mL3.classList.toggle('active', view === 'l3');
+        if (mEdt) mEdt.classList.toggle('active', view === 'edt');
+        if (mL2) mL2.classList.toggle('active', view === 'l2');
         this.render();
       }
 
@@ -1492,7 +1757,12 @@ def generate_html(data):
 
         let todayHtml = isL3 ? this.renderTodayBanner() : '';
 
-        const cards = filtered.map(c => `
+        const cards = filtered.map(c => {
+          const statusBadge = c.has_content
+            ? `<span class="status-pill status-rich">● ${c.notes_count} fiche${c.notes_count > 1 ? 's' : ''}${c.chapters_count ? ` • ${c.chapters_count} chap.` : ''}</span>`
+            : `<span class="status-pill status-empty">○ Fiche prête</span>`;
+
+          return `
           <div class="card" onclick="app.openCourse('${c.code}', '${c.level}')">
             <div>
               <div class="card-meta-row">
@@ -1506,17 +1776,18 @@ def generate_html(data):
               <p class="card-prof">👨‍🏫 ${c.prof ? 'Prof. ' + c.prof : 'Enseignant UY1'}</p>
             </div>
             <div class="card-bottom">
-              <span class="card-notes-count">📄 ${c.notes_count} note${c.notes_count > 1 ? 's' : ''}</span>
-              <span class="card-btn-open">Consulter <span>→</span></span>
+              <div class="card-status-row">${statusBadge}</div>
+              <span class="card-btn-open">Ouvrir <span>→</span></span>
             </div>
           </div>
-        `).join('');
+          `;
+        }).join('');
 
         return `
           <div class="hero-card">
             <div class="hero-left">
               <h2>${title}</h2>
-              <p>${isL3 ? 'Espace officiel de cours pour le premier semestre • Salle S107 • Université de Yaoundé I' : 'Consultez les notes et ressources de votre deuxième année'}</p>
+              <p>${isL3 ? 'Filière ICT4D • Salle S107 • Université de Yaoundé I' : 'Archives complètes de votre deuxième année (L2)'}</p>
             </div>
             <div class="hero-badges">
               <div class="glass-chip">
@@ -1529,7 +1800,7 @@ def generate_html(data):
           ${todayHtml}
 
           <div class="grid-header">
-            <h3>📚 Liste des Unités d'Enseignement</h3>
+            <h3>📚 Unités d'Enseignement</h3>
           </div>
           <div class="courses-grid">
             ${cards || '<p style="color:var(--text-muted); grid-column:1/-1;">Aucun cours trouvé pour cette recherche.</p>'}
@@ -1537,51 +1808,25 @@ def generate_html(data):
         `;
       }
 
+      renderSlotChips(codes) {
+        return codes.map(code => {
+          const clean = code.trim();
+          return `<span class="edt-chip" onclick="event.stopPropagation(); app.openWikilink('${clean}')">📖 ${clean}</span>`;
+        }).join('');
+      }
+
       renderTodayBanner() {
         const days = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
         const today = days[new Date().getDay()];
+        const todayList = (DATA.timetable || []).filter(s => s.day === today);
 
-        const schedule = {
-          'Lundi': [
-            { time: '08h00 – 11h00', code: 'ENG303 / FRA303', group: 'G1' },
-            { time: '12h00 – 15h00', code: 'ICT307', group: 'G1' },
-            { time: '15h00 – 18h00', code: 'ICT305', group: 'G2' }
-          ],
-          'Mardi': [
-            { time: '08h00 – 11h00', code: 'ICT313 / ICT315', group: 'G2' },
-            { time: '12h00 – 15h00', code: 'ICT301', group: 'G1' },
-            { time: '15h00 – 18h00', code: 'ICT317', group: 'G1' }
-          ],
-          'Mercredi': [
-            { time: '08h00 – 11h00', code: 'ICT317', group: 'G2' },
-            { time: '12h00 – 15h00', code: 'ICT303', group: 'G2' },
-            { time: '15h00 – 18h00', code: 'ICT303', group: 'G1' }
-          ],
-          'Jeudi': [
-            { time: '08h00 – 11h00', code: 'ICT300', group: 'G1' },
-            { time: '12h00 – 15h00', code: 'ICT307', group: 'G2' },
-            { time: '15h00 – 18h00', code: 'ENG303 / FRA303', group: 'G2' }
-          ],
-          'Vendredi': [
-            { time: '08h00 – 11h00', code: 'ICT305', group: 'G1' },
-            { time: '12h00 – 15h00', code: 'ICT313 / ICT315', group: 'G1' },
-            { time: '15h00 – 18h00', code: 'ICT300', group: 'G2' }
-          ],
-          'Samedi': [
-            { time: '08h00 – 11h00', code: 'ICT301', group: 'G2' },
-            { time: '12h00 – 15h00', code: 'ICT300', group: 'G3' },
-            { time: '15h00 – 18h00', code: 'ICT300', group: 'G4' }
-          ]
-        };
-
-        const todayList = schedule[today] || [];
         const items = todayList.map(item => `
-          <div class="today-item" onclick="app.openWikilink('${item.code.split('/')[0].trim()}')">
+          <div class="today-item" onclick="app.openWikilink('${item.codes[0]}')">
             <span class="today-time-badge">⏰ ${item.time}</span>
-            <div class="today-title">${item.code}</div>
+            <div class="edt-chips">${this.renderSlotChips(item.codes)}</div>
             <div class="today-footer">
               <span>Groupe : <strong>${item.group}</strong></span>
-              <span style="color:var(--primary); font-weight:700;">Accéder →</span>
+              <span style="color:var(--accent); font-weight:700;">📍 ${item.room}</span>
             </div>
           </div>
         `).join('');
@@ -1598,31 +1843,7 @@ def generate_html(data):
       }
 
       renderTimetableView() {
-        const schedule = [
-          { time: '08h00 – 11h00', day: 'Lundi', code: 'ENG303 / FRA303', group: 'G1', room: 'S107' },
-          { time: '12h00 – 15h00', day: 'Lundi', code: 'ICT307', group: 'G1', room: 'S107' },
-          { time: '15h00 – 18h00', day: 'Lundi', code: 'ICT305', group: 'G2', room: 'S107' },
-
-          { time: '08h00 – 11h00', day: 'Mardi', code: 'ICT313 / ICT315', group: 'G2', room: 'S107' },
-          { time: '12h00 – 15h00', day: 'Mardi', code: 'ICT301', group: 'G1', room: 'S107' },
-          { time: '15h00 – 18h00', day: 'Mardi', code: 'ICT317', group: 'G1', room: 'S107' },
-
-          { time: '08h00 – 11h00', day: 'Mercredi', code: 'ICT317', group: 'G2', room: 'S107' },
-          { time: '12h00 – 15h00', day: 'Mercredi', code: 'ICT303', group: 'G2', room: 'S107' },
-          { time: '15h00 – 18h00', day: 'Mercredi', code: 'ICT303', group: 'G1', room: 'S107' },
-
-          { time: '08h00 – 11h00', day: 'Jeudi', code: 'ICT300', group: 'G1', room: 'S107' },
-          { time: '12h00 – 15h00', day: 'Jeudi', code: 'ICT307', group: 'G2', room: 'S107' },
-          { time: '15h00 – 18h00', day: 'Jeudi', code: 'ENG303 / FRA303', group: 'G2', room: 'S107' },
-
-          { time: '08h00 – 11h00', day: 'Vendredi', code: 'ICT305', group: 'G1', room: 'S107' },
-          { time: '12h00 – 15h00', day: 'Vendredi', code: 'ICT313 / ICT315', group: 'G1', room: 'S107' },
-          { time: '15h00 – 18h00', day: 'Vendredi', code: 'ICT300', group: 'G2', room: 'S107' },
-
-          { time: '08h00 – 11h00', day: 'Samedi', code: 'ICT301', group: 'G2', room: 'S107' },
-          { time: '12h00 – 15h00', day: 'Samedi', code: 'ICT300', group: 'G3', room: 'S107' },
-          { time: '15h00 – 18h00', day: 'Samedi', code: 'ICT300', group: 'G4', room: 'S107' }
-        ];
+        const schedule = DATA.timetable || [];
 
         let filtered = schedule;
         if (this.edtDay !== 'Tous') filtered = filtered.filter(s => s.day === this.edtDay);
@@ -1644,9 +1865,7 @@ def generate_html(data):
               <span class="edt-day-badge">${item.day}</span>
               <span class="edt-time-badge">${item.time}</span>
             </div>
-            <div class="edt-course-name" onclick="app.openWikilink('${item.code.split('/')[0].trim()}')">
-              ${item.code}
-            </div>
+            <div class="edt-chips">${this.renderSlotChips(item.codes)}</div>
             <div class="edt-meta-line">
               <span>Groupe : <strong>${item.group}</strong></span>
               <span style="color:var(--accent); font-weight:700;">📍 ${item.room}</span>
@@ -1659,6 +1878,9 @@ def generate_html(data):
             <div class="hero-left">
               <h2>📅 Emploi du Temps Semestre 1</h2>
               <p>Filière ICT4D-ICTL3 • Salle S107 • Année 2026-2027</p>
+            </div>
+            <div class="hero-badges">
+              <button class="btn-outline" onclick="app.openEdtModal()">🖼️ Image officielle</button>
             </div>
           </div>
 
