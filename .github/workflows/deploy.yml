@@ -34,6 +34,18 @@ jobs:
         run: |
           python3 site/build.py
 
+      - name: Validate generated JS and Service Worker
+        run: |
+          node -e "
+            const fs = require('fs');
+            const html = fs.readFileSync('site/index.html', 'utf8');
+            const scripts = html.match(/<script>([\s\S]*?)<\/script>/g);
+            const code = scripts[scripts.length - 1].replace(/<\/?script>/g, '');
+            new Function(code);
+            new Function(fs.readFileSync('site/sw.js', 'utf8'));
+            console.log('Build validation passed');
+          "
+
       - name: Setup Pages
         uses: actions/configure-pages@v4
 
