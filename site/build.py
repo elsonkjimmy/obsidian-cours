@@ -1477,38 +1477,49 @@ def generate_html(data):
     .mobile-bottom-nav {
       display: none;
       position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
+      bottom: calc(0.85rem + env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(calc(100% - 1.5rem), 380px);
       z-index: 60;
-      background: rgba(9, 9, 11, 0.9);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border-top: 1px solid var(--border);
-      padding: 0.35rem 0.5rem calc(0.35rem + env(safe-area-inset-bottom));
-      justify-content: space-around;
+      background: rgba(17, 17, 20, 0.86);
+      backdrop-filter: blur(18px) saturate(160%);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      border: 1px solid var(--border-strong);
+      border-radius: 9999px;
+      padding: 0.32rem;
+      gap: 0.25rem;
+      justify-content: space-between;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.06);
     }
     html.light .mobile-bottom-nav {
-      background: rgba(250, 250, 250, 0.92);
+      background: rgba(255, 255, 255, 0.88);
+      box-shadow: 0 10px 28px rgba(9, 9, 11, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.8);
     }
     .mobile-nav-btn {
       flex: 1;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 0.2rem;
-      padding: 0.35rem 0.25rem;
+      justify-content: center;
+      gap: 0.18rem;
+      padding: 0.42rem 0.25rem;
       border: none;
       background: transparent;
       color: var(--text-sub);
       font-family: var(--font-sans);
-      font-size: 0.68rem;
+      font-size: 0.66rem;
       font-weight: 500;
       cursor: pointer;
-      border-radius: var(--radius-sm);
+      border-radius: 9999px;
+      transition: background 0.16s, color 0.16s, transform 0.12s;
+    }
+    .mobile-nav-btn:active {
+      transform: scale(0.95);
     }
     .mobile-nav-btn.active {
-      color: var(--text-main);
+      background: var(--primary-light);
+      color: var(--primary);
       font-weight: 600;
     }
 
