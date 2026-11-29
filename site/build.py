@@ -1459,13 +1459,71 @@ def generate_html(data):
       font-weight: 600;
     }
 
+    .reader-mobile-bar { display: none; }
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 105;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(4px);
+    }
+    .drawer-backdrop.open { display: block; }
+    .drawer-head {
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 0.75rem;
+      margin-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .drawer-head span { font-size: 0.85rem; font-weight: 600; color: var(--text-main); }
+
     @media (max-width: 900px) {
-      .reader-split { grid-template-columns: 1fr; gap: 1rem; }
-      .reader-sidebar { position: static; max-height: none; padding-right: 0; }
-      .sidebar-mobile-toggle { display: flex; }
+      .reader-top-bar { display: none; }
+      .reader-mobile-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+        padding-bottom: 0.75rem;
+        margin-bottom: 0.85rem;
+        border-bottom: 1px solid var(--border);
+      }
+      .reader-mobile-title {
+        flex: 1;
+        min-width: 0;
+        text-align: center;
+        font-size: 0.84rem;
+        font-weight: 600;
+        color: var(--text-main);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .reader-split { grid-template-columns: 1fr; gap: 0; }
+      .reader-sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: min(85vw, 310px);
+        max-height: 100vh;
+        z-index: 110;
+        background: var(--bg-surface);
+        border-right: 1px solid var(--border-strong);
+        padding: 1rem 0.85rem 2rem;
+        transform: translateX(-105%);
+        transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+        overflow-y: auto;
+        box-shadow: var(--shadow-md);
+      }
+      .reader-sidebar.drawer-open { transform: translateX(0); }
+      .drawer-head { display: flex; }
+      .sidebar-mobile-toggle { display: none; }
       .reader-sidebar.collapsed .doc-nav-list,
-      .reader-sidebar.collapsed .sidebar-heading { display: none; }
-      .reader-sidebar:not(.collapsed) .sidebar-mobile-toggle { margin-bottom: 0.65rem; }
+      .reader-sidebar.collapsed .sidebar-heading { display: flex; }
+      .reader-sidebar .sidebar-heading { display: none; }
       .doc-container { padding: 1.5rem 1.25rem; }
       .doc-pager { grid-template-columns: 1fr; }
     }
@@ -1518,11 +1576,23 @@ def generate_html(data):
       .search-wrapper { display: none; }
       .mobile-search-btn { display: flex; }
       .brand-info span { display: inline; font-size: 0.72rem; }
-      .main-body { padding: 1.15rem 1rem 5.5rem; }
+      .main-body { padding: 1rem 1rem 5.5rem; }
       .nav-tabs { display: none; }
       .mobile-bottom-nav { display: flex; }
       .courses-grid, .edt-cards-list { grid-template-columns: 1fr; }
-      .timetable-wrap { padding: 1.1rem; }
+      .timetable-wrap { padding: 1rem; }
+      .doc-container {
+        background: transparent;
+        border: none;
+        border-radius: 0;
+        padding: 0.25rem 0 0;
+      }
+      .prose h1 { font-size: 1.42rem; }
+      .prose h2 { font-size: 1.18rem; margin-top: 1.6rem; }
+      .prose h3 { font-size: 1.02rem; }
+      .prose p, .prose li { font-size: 0.94rem; line-height: 1.7; }
+      .katex-display { overflow-x: auto; overflow-y: hidden; padding: 0.25rem 0; max-width: 100%; }
+      .math-block, .mermaid-wrap, .code-box, .table-wrap { max-width: 100%; }
       .footer { padding-bottom: 5.5rem; }
     }
 
@@ -1604,12 +1674,27 @@ def generate_html(data):
         </button>
       </div>
 
+      <div class="reader-mobile-bar">
+        <button class="btn-return" onclick="app.closeReader()" aria-label="Retour">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+        </button>
+        <div class="reader-mobile-title" id="mobileReaderTitle">Cours</div>
+        <button class="btn-return" onclick="app.toggleSidebar()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="8" x2="21" y1="6" y2="6"/><line x1="8" x2="21" y1="12" y2="12"/><line x1="8" x2="21" y1="18" y2="18"/><line x1="3" x2="3.01" y1="6" y2="6"/><line x1="3" x2="3.01" y1="12" y2="12"/><line x1="3" x2="3.01" y1="18" y2="18"/></svg>
+          Fiches
+        </button>
+      </div>
+
+      <div class="drawer-backdrop" id="drawerBackdrop" onclick="app.closeDrawer()"></div>
+
       <div class="reader-split">
         <aside class="reader-sidebar collapsed" id="readerSidebar">
-          <button class="sidebar-mobile-toggle" onclick="app.toggleSidebar()">
+          <div class="drawer-head">
             <span id="sidebarToggleLabel">Chapitres et fiches</span>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
-          </button>
+            <button class="btn-icon" onclick="app.closeDrawer()" aria-label="Fermer" style="border:none;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+            </button>
+          </div>
           <div class="sidebar-heading">Chapitres et fiches</div>
           <ul class="doc-nav-list" id="docList"></ul>
         </aside>
@@ -2389,7 +2474,15 @@ def generate_html(data):
       }
 
       toggleSidebar() {
-        document.getElementById('readerSidebar').classList.toggle('collapsed');
+        const sb = document.getElementById('readerSidebar');
+        const bd = document.getElementById('drawerBackdrop');
+        const isOpen = sb.classList.toggle('drawer-open');
+        if (bd) bd.classList.toggle('open', isOpen);
+      }
+
+      closeDrawer() {
+        document.getElementById('readerSidebar')?.classList.remove('drawer-open');
+        document.getElementById('drawerBackdrop')?.classList.remove('open');
       }
 
       showReader(updateHash = true) {
@@ -2398,7 +2491,7 @@ def generate_html(data):
         reader.style.display = 'block';
 
         const c = this.activeCourse;
-        document.getElementById('sidebarToggleLabel').innerText = `Chapitres et fiches (${c.notes.length})`;
+        document.getElementById('sidebarToggleLabel').innerText = `${c.code} · ${c.notes.length} fiche(s)`;
 
         if (updateHash) {
           this.syncHash(`#course/${c.level}/${c.code}/${this.activeNoteIdx}`);
@@ -2412,6 +2505,10 @@ def generate_html(data):
       renderBreadcrumb() {
         const c = this.activeCourse;
         const note = c.notes[this.activeNoteIdx];
+        const mobileTitle = document.getElementById('mobileReaderTitle');
+        if (mobileTitle) {
+          mobileTitle.innerText = `${c.code} · ${note.slug}`;
+        }
         const lvlLabel = c.level === 'L2' ? 'Archives L2' : 'Licence 3';
         const parts = [
           `<span class="crumb-link" onclick="app.setView('${c.level.toLowerCase()}')">${lvlLabel}</span>`,
@@ -2453,9 +2550,7 @@ def generate_html(data):
         const c = this.activeCourse;
         this.syncHash(`#course/${c.level}/${c.code}/${idx}`);
         this.renderSidebar();
-        if (window.innerWidth <= 900) {
-          document.getElementById('readerSidebar').classList.add('collapsed');
-        }
+        this.closeDrawer();
         this.renderDoc();
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
