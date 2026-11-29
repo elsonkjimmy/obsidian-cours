@@ -1470,16 +1470,59 @@ def generate_html(data):
       .doc-pager { grid-template-columns: 1fr; }
     }
 
+    .mobile-search-btn { display: none; }
+    .search-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(8px);
+      display: none;
+      flex-direction: column;
+      padding: 0.75rem;
+    }
+    .search-modal.open { display: flex; }
+    .search-modal-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      max-height: 85vh;
+      box-shadow: var(--shadow-md);
+    }
+    .search-modal-head {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.65rem 0.85rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .search-modal-input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 0.95rem;
+      outline: none;
+    }
+    .search-modal-list {
+      overflow-y: auto;
+      max-height: 70vh;
+    }
+
     @media (max-width: 768px) {
       .header-inner { padding: 0 1rem; height: 54px; gap: 0.65rem; }
-      .brand-info span { display: none; }
-      .search-kbd { display: none; }
+      .search-wrapper { display: none; }
+      .mobile-search-btn { display: flex; }
+      .brand-info span { display: inline; font-size: 0.72rem; }
       .main-body { padding: 1.15rem 1rem 5.5rem; }
       .nav-tabs { display: none; }
       .mobile-bottom-nav { display: flex; }
       .courses-grid, .edt-cards-list { grid-template-columns: 1fr; }
       .timetable-wrap { padding: 1.1rem; }
-      .search-results-dropdown { position: fixed; top: 58px; left: 0.75rem; right: 0.75rem; }
       .footer { padding-bottom: 5.5rem; }
     }
 
@@ -1518,6 +1561,9 @@ def generate_html(data):
       </div>
 
       <div class="header-actions">
+        <button class="btn-icon mobile-search-btn" onclick="app.openSearchModal()" title="Rechercher" aria-label="Rechercher">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        </button>
         <button class="btn-icon" id="themeBtn" onclick="app.toggleTheme()" title="Changer de thème" aria-label="Changer de thème"></button>
       </div>
     </div>
@@ -1616,6 +1662,20 @@ def generate_html(data):
         </button>
       </div>
       <img src="assets/EDT-ICTL3-S1.png" alt="Emploi du temps officiel ICTL3 Semestre 1" loading="lazy">
+    </div>
+  </div>
+
+  <!-- Mobile Full-Screen Search Modal -->
+  <div class="search-modal" id="searchModal" onclick="if(event.target===this) app.closeSearchModal()">
+    <div class="search-modal-box">
+      <div class="search-modal-head">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="color:var(--text-sub); flex-shrink:0;"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input type="text" class="search-modal-input" id="mobileSearchInput" placeholder="Rechercher un cours, une notion, une formule..." oninput="app.searchMobile(this.value)" autocomplete="off">
+        <button class="btn-icon" onclick="app.closeSearchModal()" aria-label="Fermer" style="border:none;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div class="search-modal-list" id="mobileSearchResults"></div>
     </div>
   </div>
 
@@ -2027,11 +2087,30 @@ def generate_html(data):
       }
 
       focusSearch() {
+        if (window.innerWidth <= 768) {
+          this.openSearchModal();
+          return;
+        }
         const input = document.getElementById('globalSearch');
         if (input) {
           input.focus();
           input.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }
+      }
+
+      openSearchModal() {
+        const modal = document.getElementById('searchModal');
+        const input = document.getElementById('mobileSearchInput');
+        if (!modal || !input) return;
+        modal.classList.add('open');
+        setTimeout(() => input.focus(), 50);
+        if (input.value.trim().length >= 2) {
+          this.searchMobile(input.value);
+        }
+      }
+
+      closeSearchModal() {
+        document.getElementById('searchModal')?.classList.remove('open');
       }
 
       openEdtModal() {
@@ -2478,19 +2557,8 @@ def generate_html(data):
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
 
-      search(val) {
-        this.searchQuery = val.trim();
-        const dropdown = document.getElementById('searchResults');
-        if (!this.searchQuery || this.searchQuery.length < 2) {
-          dropdown.classList.remove('open');
-          dropdown.innerHTML = '';
-          if (document.getElementById('readerView').style.display !== 'block') {
-            this.render();
-          }
-          return;
-        }
-
-        const q = this.searchQuery.toLowerCase();
+      buildSearchResultsHtml(query) {
+        const q = query.toLowerCase();
         const results = [];
         const allCourses = [...DATA.l3, ...DATA.l2];
 
@@ -2506,7 +2574,7 @@ def generate_html(data):
                 const end = Math.min(n.content.length, idx + q.length + 75);
                 snippet = (start > 0 ? '...' : '') + n.content.slice(start, end).replace(/[#*`>$]/g, ' ').replace(/\\s+/g, ' ').trim() + (end < n.content.length ? '...' : '');
               } else {
-                snippet = `${c.title} • ${n.read_time || 1} min de lecture`;
+                snippet = `${c.title} · ${n.read_time || 1} min de lecture`;
               }
               results.push({ course: c, noteIdx: i, note: n, snippet, score: inTitle ? 2 : 1 });
             }
@@ -2514,34 +2582,56 @@ def generate_html(data):
         }
 
         results.sort((a, b) => b.score - a.score);
-        const top = results.slice(0, 12);
+        const top = results.slice(0, 14);
 
         const escReg = q.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&');
         const hi = (str) => str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(new RegExp(`(${escReg})`, 'gi'), '<mark>$1</mark>');
 
         if (top.length) {
-          dropdown.innerHTML = top.map(r => `
+          return top.map(r => `
             <div class="search-result-item" onclick="app.openSearchResult('${r.course.level}', '${r.course.code}', ${r.noteIdx})">
               <div class="search-res-top">
-                <span class="search-res-code">${r.course.code} • ${r.course.level}</span>
+                <span class="search-res-code">${r.course.code} · ${r.course.level}</span>
                 <span class="search-res-title">${hi(r.note.slug)}</span>
               </div>
               <div class="search-res-snippet">${hi(r.snippet)}</div>
             </div>
           `).join('');
-        } else {
-          dropdown.innerHTML = `<div class="search-result-item"><div class="search-res-snippet">Aucun résultat pour « ${this.searchQuery.replace(/</g, '&lt;')} »</div></div>`;
         }
-        dropdown.classList.add('open');
+        return `<div class="search-result-item"><div class="search-res-snippet">Aucun résultat pour « ${query.replace(/</g, '&lt;')} »</div></div>`;
+      }
 
+      search(val) {
+        this.searchQuery = val.trim();
+        const dropdown = document.getElementById('searchResults');
+        if (!this.searchQuery || this.searchQuery.length < 2) {
+          dropdown.classList.remove('open');
+          dropdown.innerHTML = '';
+          if (document.getElementById('readerView').style.display !== 'block') {
+            this.render();
+          }
+          return;
+        }
+        dropdown.innerHTML = this.buildSearchResultsHtml(this.searchQuery);
+        dropdown.classList.add('open');
         if (document.getElementById('readerView').style.display !== 'block' && this.currentView !== 'edt') {
           this.render();
         }
       }
 
+      searchMobile(val) {
+        const q = val.trim();
+        const container = document.getElementById('mobileSearchResults');
+        if (!q || q.length < 2) {
+          container.innerHTML = '<div class="search-result-item"><div class="search-res-snippet">Tape au moins 2 caractères pour rechercher dans tous tes cours L3 et L2.</div></div>';
+          return;
+        }
+        container.innerHTML = this.buildSearchResultsHtml(q);
+      }
+
       openSearchResult(level, code, noteIdx) {
-        const dropdown = document.getElementById('searchResults');
-        dropdown.classList.remove('open');
+        document.getElementById('searchResults')?.classList.remove('open');
+        this.closeSearchModal();
         const pool = level === 'L2' ? DATA.l2 : DATA.l3;
         const c = pool.find(item => item.code === code);
         if (!c) return;
@@ -2581,6 +2671,7 @@ def generate_html(data):
         app.focusSearch();
       } else if (e.key === 'Escape') {
         document.getElementById('searchResults')?.classList.remove('open');
+        app.closeSearchModal();
         app.closeEdtModal();
       }
     });
