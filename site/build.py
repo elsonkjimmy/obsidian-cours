@@ -1152,10 +1152,10 @@ def generate_html(data):
     .prose h2 { font-size: 1.35rem; font-weight: 700; margin: 2rem 0 0.75rem; letter-spacing: -0.02em; line-height: 1.3; }
     .prose h3 { font-size: 1.12rem; font-weight: 600; margin: 1.5rem 0 0.55rem; letter-spacing: -0.01em; }
     .prose h4 { font-size: 0.98rem; font-weight: 600; margin: 1.15rem 0 0.4rem; }
-    .prose p { margin-bottom: 1.1rem; color: var(--text-muted); line-height: 1.75; font-size: 0.97rem; }
+    .prose p { margin-bottom: 1.1rem; color: var(--text-muted); line-height: 1.75; font-size: var(--prose-size, 15px); }
     .prose strong { color: var(--text-main); font-weight: 600; }
     .prose ul, .prose ol { margin: 0 0 1.15rem 1.4rem; color: var(--text-muted); }
-    .prose li { margin-bottom: 0.35rem; line-height: 1.7; }
+    .prose li { margin-bottom: 0.35rem; line-height: 1.7; font-size: var(--prose-size, 15px); }
     .prose blockquote {
       border-left: 2px solid var(--border-strong);
       padding: 0.25rem 0 0.25rem 1rem;
@@ -1648,6 +1648,89 @@ def generate_html(data):
       .footer { padding-bottom: 5.5rem; }
     }
 
+    /* Reading Progress, Tools, Flashcards & Print */
+    .read-progress-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 2.5px;
+      width: 0%;
+      background: var(--primary-solid);
+      z-index: 95;
+      transition: width 0.08s linear;
+      pointer-events: none;
+    }
+    .doc-actions-group {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+    }
+    .btn-tool {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.32rem 0.65rem;
+      border-radius: 9999px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-size: 0.76rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn-tool:hover {
+      border-color: var(--border-strong);
+      color: var(--text-main);
+    }
+    .btn-tool.active {
+      background: var(--primary-light);
+      color: var(--primary);
+      border-color: rgba(99, 102, 241, 0.35);
+      font-weight: 600;
+    }
+    .fc-hidden .fc-answer {
+      display: none;
+    }
+    .fc-reveal-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      margin-top: 0.35rem;
+      padding: 0.28rem 0.7rem;
+      border-radius: 6px;
+      border: 1px dashed var(--primary);
+      background: var(--primary-light);
+      color: var(--primary);
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .fc-item.revealed .fc-answer {
+      display: inline;
+    }
+    .fc-item.revealed .fc-reveal-btn {
+      display: none;
+    }
+
+    @media print {
+      body { background: #fff !important; color: #000 !important; }
+      .header, .nav-tabs, .mobile-bottom-nav, .reader-top-bar, .reader-mobile-bar,
+      .reader-sidebar, .doc-meta-bar, .doc-pager, .footer, .read-progress-bar,
+      .drawer-backdrop, .modal-backdrop, .search-modal { display: none !important; }
+      .main-body { padding: 0 !important; max-width: 100% !important; }
+      .reader-split { display: block !important; }
+      .doc-container { border: none !important; background: #fff !important; padding: 0 !important; }
+      .doc-container-inner { max-width: 100% !important; }
+      .prose p, .prose li, .prose td { color: #18181b !important; }
+      .prose h1, .prose h2, .prose h3, .prose strong { color: #000 !important; }
+      .fc-hidden .fc-answer { display: inline !important; }
+      .fc-reveal-btn { display: none !important; }
+    }
+
     /* Footer */
     .footer {
       border-top: 1px solid var(--border);
@@ -1661,6 +1744,7 @@ def generate_html(data):
 
 </head>
 <body>
+  <div id="readProgressBar" class="read-progress-bar"></div>
 
   <!-- Header -->
   <header class="header">
@@ -2132,6 +2216,8 @@ def generate_html(data):
         this.edtDay = 'Tous';
         this.favGroup = localStorage.getItem('ict_group') || 'Tous';
         this.edtGroup = this.favGroup;
+        this.fontSize = parseInt(localStorage.getItem('ict_fontsize') || '15', 10);
+        this.flashcardsMode = false;
         this.revisedMap = JSON.parse(localStorage.getItem('ict_revised') || '{}');
         this.init();
       }
@@ -2140,6 +2226,8 @@ def generate_html(data):
         document.getElementById('badgeL3').innerText = DATA.l3.length;
         document.getElementById('badgeL2').innerText = DATA.l2.length;
         this.updateThemeBtn();
+        this.applyFontSize();
+        window.addEventListener('scroll', () => this.updateScrollProgress(), { passive: true });
         window.addEventListener('hashchange', () => this.applyHash());
         if (window.location.hash) {
           this.applyHash();
@@ -2377,7 +2465,7 @@ def generate_html(data):
       }
 
       getSlotStatus(timeStr) {
-        const m = timeStr.match(/(\d{1,2})h(\d{2})\s*[–-]\s*(\d{1,2})h(\d{2})/);
+        const m = timeStr.match(/(\\d{1,2})h(\\d{2})\\s*[–-]\\s*(\\d{1,2})h(\\d{2})/);
         if (!m) return '';
         const now = new Date();
         const cur = now.getHours() * 60 + now.getMinutes();
@@ -2647,16 +2735,74 @@ def generate_html(data):
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
 
+      applyFontSize() {
+        document.documentElement.style.setProperty('--prose-size', `${this.fontSize}px`);
+      }
+
+      changeFontSize(delta) {
+        this.fontSize = Math.min(20, Math.max(13, this.fontSize + delta));
+        localStorage.setItem('ict_fontsize', String(this.fontSize));
+        this.applyFontSize();
+      }
+
+      toggleFlashcards() {
+        this.flashcardsMode = !this.flashcardsMode;
+        const container = document.getElementById('docMarkdown');
+        if (container) {
+          container.classList.toggle('fc-hidden', this.flashcardsMode);
+        }
+        this.renderDocMeta();
+      }
+
+      updateScrollProgress() {
+        const bar = document.getElementById('readProgressBar');
+        if (!bar) return;
+        if (document.getElementById('readerView')?.style.display !== 'block') {
+          bar.style.width = '0%';
+          return;
+        }
+        const docEl = document.documentElement;
+        const max = docEl.scrollHeight - docEl.clientHeight;
+        const pct = max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0;
+        bar.style.width = `${pct.toFixed(1)}%`;
+      }
+
+      setupFlashcards(container) {
+        let count = 0;
+        container.querySelectorAll('li').forEach(li => {
+          const html = li.innerHTML;
+          const idx = html.search(/<em>Réponse\\s*:<\\/em>|<strong>Réponse\\s*:<\\/strong>/i);
+          if (idx !== -1) {
+            count++;
+            const before = html.slice(0, idx);
+            const answer = html.slice(idx);
+            li.classList.add('fc-item');
+            li.innerHTML = `${before}<span class="fc-answer">${answer}</span><br><button class="fc-reveal-btn" onclick="this.closest('.fc-item').classList.add('revealed')">Révéler la réponse</button>`;
+          }
+        });
+        this.hasFlashcards = count > 0;
+        container.classList.toggle('fc-hidden', this.flashcardsMode && this.hasFlashcards);
+      }
+
       renderDocMeta() {
         const c = this.activeCourse;
         const note = c.notes[this.activeNoteIdx];
         const isRev = this.isRevised(c, note);
         const bar = document.getElementById('docMetaBar');
+        const fcBtn = this.hasFlashcards
+          ? `<button class="btn-tool ${this.flashcardsMode ? 'active' : ''}" onclick="app.toggleFlashcards()">${icon('sparkles', 13)} Flashcards</button>`
+          : '';
         bar.innerHTML = `
-          <span class="doc-read-time">${icon('clock', 14)} Lecture estimée : ~${note.read_time || 1} min${c.prof ? ` · Prof. ${c.prof}` : ''}</span>
-          <button class="btn-revise ${isRev ? 'revised' : ''}" onclick="app.toggleRevised()">
-            ${icon('check', 13)} ${isRev ? 'Fiche révisée' : 'Marquer comme révisée'}
-          </button>
+          <span class="doc-read-time">${icon('clock', 14)} ~${note.read_time || 1} min${c.prof ? ` · Prof. ${c.prof}` : ''}</span>
+          <div class="doc-actions-group">
+            ${fcBtn}
+            <button class="btn-tool" onclick="app.changeFontSize(-1)" title="Réduire le texte">A-</button>
+            <button class="btn-tool" onclick="app.changeFontSize(1)" title="Agrandir le texte">A+</button>
+            <button class="btn-tool" onclick="window.print()" title="Imprimer / PDF">PDF</button>
+            <button class="btn-revise ${isRev ? 'revised' : ''}" onclick="app.toggleRevised()">
+              ${icon('check', 13)} ${isRev ? 'Révisée' : 'À réviser'}
+            </button>
+          </div>
         `;
       }
 
@@ -2664,11 +2810,14 @@ def generate_html(data):
         const c = this.activeCourse;
         const note = c.notes[this.activeNoteIdx];
         this.renderBreadcrumb();
-        this.renderDocMeta();
 
         const toc = [];
         const container = document.getElementById('docMarkdown');
         container.innerHTML = renderMarkdown(note.content, toc);
+        this.setupFlashcards(container);
+        this.applyFontSize();
+        this.renderDocMeta();
+        this.updateScrollProgress();
 
         const tocEl = document.getElementById('docToc');
         if (toc.length >= 2) {
