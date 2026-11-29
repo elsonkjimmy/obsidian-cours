@@ -70,6 +70,8 @@
     body {
       font-family: var(--font-sans);
       background: var(--bg);
+      background-image: radial-gradient(ellipse 80% 35% at 50% -10%, rgba(99, 102, 241, 0.09), transparent);
+      background-repeat: no-repeat;
       color: var(--text-main);
       min-height: 100vh;
       display: flex;
@@ -417,10 +419,14 @@
       flex-direction: column;
       justify-content: space-between;
       cursor: pointer;
-      transition: border-color 0.15s, background 0.15s, transform 0.15s;
-      box-shadow: var(--shadow-sm);
+      transition: border-color 0.15s, background 0.15s, transform 0.15s, opacity 0.15s;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), var(--shadow-sm);
+    }
+    .card.card-empty {
+      opacity: 0.72;
     }
     .card:hover {
+      opacity: 1;
       background: var(--bg-card-hover);
       border-color: var(--border-strong);
       transform: translateY(-1px);
@@ -1262,27 +1268,145 @@
       font-weight: 600;
     }
 
+    .reader-mobile-bar { display: none; }
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 105;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(4px);
+    }
+    .drawer-backdrop.open { display: block; }
+    .drawer-head {
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 0.75rem;
+      margin-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .drawer-head span { font-size: 0.85rem; font-weight: 600; color: var(--text-main); }
+
     @media (max-width: 900px) {
-      .reader-split { grid-template-columns: 1fr; gap: 1rem; }
-      .reader-sidebar { position: static; max-height: none; padding-right: 0; }
-      .sidebar-mobile-toggle { display: flex; }
+      .reader-top-bar { display: none; }
+      .reader-mobile-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+        padding-bottom: 0.75rem;
+        margin-bottom: 0.85rem;
+        border-bottom: 1px solid var(--border);
+      }
+      .reader-mobile-title {
+        flex: 1;
+        min-width: 0;
+        text-align: center;
+        font-size: 0.84rem;
+        font-weight: 600;
+        color: var(--text-main);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .reader-split { grid-template-columns: 1fr; gap: 0; }
+      .reader-sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: min(85vw, 310px);
+        max-height: 100vh;
+        z-index: 110;
+        background: var(--bg-surface);
+        border-right: 1px solid var(--border-strong);
+        padding: 1rem 0.85rem 2rem;
+        transform: translateX(-105%);
+        transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+        overflow-y: auto;
+        box-shadow: var(--shadow-md);
+      }
+      .reader-sidebar.drawer-open { transform: translateX(0); }
+      .drawer-head { display: flex; }
+      .sidebar-mobile-toggle { display: none; }
       .reader-sidebar.collapsed .doc-nav-list,
-      .reader-sidebar.collapsed .sidebar-heading { display: none; }
-      .reader-sidebar:not(.collapsed) .sidebar-mobile-toggle { margin-bottom: 0.65rem; }
+      .reader-sidebar.collapsed .sidebar-heading { display: flex; }
+      .reader-sidebar .sidebar-heading { display: none; }
       .doc-container { padding: 1.5rem 1.25rem; }
       .doc-pager { grid-template-columns: 1fr; }
     }
 
+    .mobile-search-btn { display: none; }
+    .search-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(8px);
+      display: none;
+      flex-direction: column;
+      padding: 0.75rem;
+    }
+    .search-modal.open { display: flex; }
+    .search-modal-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      max-height: 85vh;
+      box-shadow: var(--shadow-md);
+    }
+    .search-modal-head {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.65rem 0.85rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .search-modal-input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 0.95rem;
+      outline: none;
+    }
+    .search-modal-list {
+      overflow-y: auto;
+      max-height: 70vh;
+    }
+
     @media (max-width: 768px) {
       .header-inner { padding: 0 1rem; height: 54px; gap: 0.65rem; }
-      .brand-info span { display: none; }
-      .search-kbd { display: none; }
-      .main-body { padding: 1.15rem 1rem 5.5rem; }
+      .search-wrapper { display: none; }
+      .mobile-search-btn { display: flex; }
+      .brand-info span { display: inline; font-size: 0.72rem; }
+      .main-body { padding: 1rem 1rem 5.5rem; }
+      .overview-bar { padding-bottom: 1rem; margin-bottom: 1.25rem; }
+      .overview-title h2 { font-size: 1.28rem; }
+      .filter-pills-row { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 0.25rem; }
+      .filter-pills-row::-webkit-scrollbar { display: none; }
+      .pill-btn { flex-shrink: 0; }
       .nav-tabs { display: none; }
       .mobile-bottom-nav { display: flex; }
       .courses-grid, .edt-cards-list { grid-template-columns: 1fr; }
-      .timetable-wrap { padding: 1.1rem; }
-      .search-results-dropdown { position: fixed; top: 58px; left: 0.75rem; right: 0.75rem; }
+      .timetable-wrap { padding: 1rem; }
+      .doc-container {
+        background: transparent;
+        border: none;
+        border-radius: 0;
+        padding: 0.25rem 0 0;
+      }
+      .prose h1 { font-size: 1.42rem; }
+      .prose h2 { font-size: 1.18rem; margin-top: 1.6rem; }
+      .prose h3 { font-size: 1.02rem; }
+      .prose p, .prose li { font-size: 0.94rem; line-height: 1.7; }
+      .katex-display { overflow-x: auto; overflow-y: hidden; padding: 0.25rem 0; max-width: 100%; }
+      .math-block, .mermaid-wrap, .code-box, .table-wrap { max-width: 100%; }
       .footer { padding-bottom: 5.5rem; }
     }
 
@@ -1321,6 +1445,9 @@
       </div>
 
       <div class="header-actions">
+        <button class="btn-icon mobile-search-btn" onclick="app.openSearchModal()" title="Rechercher" aria-label="Rechercher">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        </button>
         <button class="btn-icon" id="themeBtn" onclick="app.toggleTheme()" title="Changer de thème" aria-label="Changer de thème"></button>
       </div>
     </div>
@@ -1361,12 +1488,27 @@
         </button>
       </div>
 
+      <div class="reader-mobile-bar">
+        <button class="btn-return" onclick="app.closeReader()" aria-label="Retour">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+        </button>
+        <div class="reader-mobile-title" id="mobileReaderTitle">Cours</div>
+        <button class="btn-return" onclick="app.toggleSidebar()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="8" x2="21" y1="6" y2="6"/><line x1="8" x2="21" y1="12" y2="12"/><line x1="8" x2="21" y1="18" y2="18"/><line x1="3" x2="3.01" y1="6" y2="6"/><line x1="3" x2="3.01" y1="12" y2="12"/><line x1="3" x2="3.01" y1="18" y2="18"/></svg>
+          Fiches
+        </button>
+      </div>
+
+      <div class="drawer-backdrop" id="drawerBackdrop" onclick="app.closeDrawer()"></div>
+
       <div class="reader-split">
         <aside class="reader-sidebar collapsed" id="readerSidebar">
-          <button class="sidebar-mobile-toggle" onclick="app.toggleSidebar()">
+          <div class="drawer-head">
             <span id="sidebarToggleLabel">Chapitres et fiches</span>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
-          </button>
+            <button class="btn-icon" onclick="app.closeDrawer()" aria-label="Fermer" style="border:none;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+            </button>
+          </div>
           <div class="sidebar-heading">Chapitres et fiches</div>
           <ul class="doc-nav-list" id="docList"></ul>
         </aside>
@@ -1419,6 +1561,20 @@
         </button>
       </div>
       <img src="assets/EDT-ICTL3-S1.png" alt="Emploi du temps officiel ICTL3 Semestre 1" loading="lazy">
+    </div>
+  </div>
+
+  <!-- Mobile Full-Screen Search Modal -->
+  <div class="search-modal" id="searchModal" onclick="if(event.target===this) app.closeSearchModal()">
+    <div class="search-modal-box">
+      <div class="search-modal-head">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="color:var(--text-sub); flex-shrink:0;"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input type="text" class="search-modal-input" id="mobileSearchInput" placeholder="Rechercher un cours, une notion, une formule..." oninput="app.searchMobile(this.value)" autocomplete="off">
+        <button class="btn-icon" onclick="app.closeSearchModal()" aria-label="Fermer" style="border:none;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div class="search-modal-list" id="mobileSearchResults"></div>
     </div>
   </div>
 
@@ -1830,11 +1986,30 @@
       }
 
       focusSearch() {
+        if (window.innerWidth <= 768) {
+          this.openSearchModal();
+          return;
+        }
         const input = document.getElementById('globalSearch');
         if (input) {
           input.focus();
           input.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }
+      }
+
+      openSearchModal() {
+        const modal = document.getElementById('searchModal');
+        const input = document.getElementById('mobileSearchInput');
+        if (!modal || !input) return;
+        modal.classList.add('open');
+        setTimeout(() => input.focus(), 50);
+        if (input.value.trim().length >= 2) {
+          this.searchMobile(input.value);
+        }
+      }
+
+      closeSearchModal() {
+        document.getElementById('searchModal')?.classList.remove('open');
       }
 
       openEdtModal() {
@@ -1882,6 +2057,8 @@
           filtered = courses.filter(c => c.code.toLowerCase().includes(q) || c.title.toLowerCase().includes(q) || (c.prof && c.prof.toLowerCase().includes(q)));
         }
 
+        filtered = [...filtered].sort((a, b) => (b.has_content ? 1 : 0) - (a.has_content ? 1 : 0));
+
         const totalNotes = courses.reduce((acc, c) => acc + c.notes_count, 0);
         const totalRevised = courses.reduce((acc, c) => acc + this.getCourseProgress(c).done, 0);
         let todayHtml = isL3 ? this.renderTodayBanner() : '';
@@ -1899,7 +2076,7 @@
             : '';
 
           return `
-          <div class="card" onclick="app.openCourse('${c.code}', '${c.level}')">
+          <div class="card ${c.has_content ? '' : 'card-empty'}" onclick="app.openCourse('${c.code}', '${c.level}')">
             <div>
               <div class="card-meta-row">
                 <div class="card-icon-code">
@@ -2113,7 +2290,15 @@
       }
 
       toggleSidebar() {
-        document.getElementById('readerSidebar').classList.toggle('collapsed');
+        const sb = document.getElementById('readerSidebar');
+        const bd = document.getElementById('drawerBackdrop');
+        const isOpen = sb.classList.toggle('drawer-open');
+        if (bd) bd.classList.toggle('open', isOpen);
+      }
+
+      closeDrawer() {
+        document.getElementById('readerSidebar')?.classList.remove('drawer-open');
+        document.getElementById('drawerBackdrop')?.classList.remove('open');
       }
 
       showReader(updateHash = true) {
@@ -2122,7 +2307,7 @@
         reader.style.display = 'block';
 
         const c = this.activeCourse;
-        document.getElementById('sidebarToggleLabel').innerText = `Chapitres et fiches (${c.notes.length})`;
+        document.getElementById('sidebarToggleLabel').innerText = `${c.code} · ${c.notes.length} fiche(s)`;
 
         if (updateHash) {
           this.syncHash(`#course/${c.level}/${c.code}/${this.activeNoteIdx}`);
@@ -2136,6 +2321,10 @@
       renderBreadcrumb() {
         const c = this.activeCourse;
         const note = c.notes[this.activeNoteIdx];
+        const mobileTitle = document.getElementById('mobileReaderTitle');
+        if (mobileTitle) {
+          mobileTitle.innerText = `${c.code} · ${note.slug}`;
+        }
         const lvlLabel = c.level === 'L2' ? 'Archives L2' : 'Licence 3';
         const parts = [
           `<span class="crumb-link" onclick="app.setView('${c.level.toLowerCase()}')">${lvlLabel}</span>`,
@@ -2177,9 +2366,7 @@
         const c = this.activeCourse;
         this.syncHash(`#course/${c.level}/${c.code}/${idx}`);
         this.renderSidebar();
-        if (window.innerWidth <= 900) {
-          document.getElementById('readerSidebar').classList.add('collapsed');
-        }
+        this.closeDrawer();
         this.renderDoc();
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
@@ -2281,19 +2468,8 @@
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
 
-      search(val) {
-        this.searchQuery = val.trim();
-        const dropdown = document.getElementById('searchResults');
-        if (!this.searchQuery || this.searchQuery.length < 2) {
-          dropdown.classList.remove('open');
-          dropdown.innerHTML = '';
-          if (document.getElementById('readerView').style.display !== 'block') {
-            this.render();
-          }
-          return;
-        }
-
-        const q = this.searchQuery.toLowerCase();
+      buildSearchResultsHtml(query) {
+        const q = query.toLowerCase();
         const results = [];
         const allCourses = [...DATA.l3, ...DATA.l2];
 
@@ -2309,7 +2485,7 @@
                 const end = Math.min(n.content.length, idx + q.length + 75);
                 snippet = (start > 0 ? '...' : '') + n.content.slice(start, end).replace(/[#*`>$]/g, ' ').replace(/\s+/g, ' ').trim() + (end < n.content.length ? '...' : '');
               } else {
-                snippet = `${c.title} • ${n.read_time || 1} min de lecture`;
+                snippet = `${c.title} · ${n.read_time || 1} min de lecture`;
               }
               results.push({ course: c, noteIdx: i, note: n, snippet, score: inTitle ? 2 : 1 });
             }
@@ -2317,34 +2493,56 @@
         }
 
         results.sort((a, b) => b.score - a.score);
-        const top = results.slice(0, 12);
+        const top = results.slice(0, 14);
 
         const escReg = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
         const hi = (str) => str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(new RegExp(`(${escReg})`, 'gi'), '<mark>$1</mark>');
 
         if (top.length) {
-          dropdown.innerHTML = top.map(r => `
+          return top.map(r => `
             <div class="search-result-item" onclick="app.openSearchResult('${r.course.level}', '${r.course.code}', ${r.noteIdx})">
               <div class="search-res-top">
-                <span class="search-res-code">${r.course.code} • ${r.course.level}</span>
+                <span class="search-res-code">${r.course.code} · ${r.course.level}</span>
                 <span class="search-res-title">${hi(r.note.slug)}</span>
               </div>
               <div class="search-res-snippet">${hi(r.snippet)}</div>
             </div>
           `).join('');
-        } else {
-          dropdown.innerHTML = `<div class="search-result-item"><div class="search-res-snippet">Aucun résultat pour « ${this.searchQuery.replace(/</g, '&lt;')} »</div></div>`;
         }
-        dropdown.classList.add('open');
+        return `<div class="search-result-item"><div class="search-res-snippet">Aucun résultat pour « ${query.replace(/</g, '&lt;')} »</div></div>`;
+      }
 
+      search(val) {
+        this.searchQuery = val.trim();
+        const dropdown = document.getElementById('searchResults');
+        if (!this.searchQuery || this.searchQuery.length < 2) {
+          dropdown.classList.remove('open');
+          dropdown.innerHTML = '';
+          if (document.getElementById('readerView').style.display !== 'block') {
+            this.render();
+          }
+          return;
+        }
+        dropdown.innerHTML = this.buildSearchResultsHtml(this.searchQuery);
+        dropdown.classList.add('open');
         if (document.getElementById('readerView').style.display !== 'block' && this.currentView !== 'edt') {
           this.render();
         }
       }
 
+      searchMobile(val) {
+        const q = val.trim();
+        const container = document.getElementById('mobileSearchResults');
+        if (!q || q.length < 2) {
+          container.innerHTML = '<div class="search-result-item"><div class="search-res-snippet">Tape au moins 2 caractères pour rechercher dans tous tes cours L3 et L2.</div></div>';
+          return;
+        }
+        container.innerHTML = this.buildSearchResultsHtml(q);
+      }
+
       openSearchResult(level, code, noteIdx) {
-        const dropdown = document.getElementById('searchResults');
-        dropdown.classList.remove('open');
+        document.getElementById('searchResults')?.classList.remove('open');
+        this.closeSearchModal();
         const pool = level === 'L2' ? DATA.l2 : DATA.l3;
         const c = pool.find(item => item.code === code);
         if (!c) return;
@@ -2384,6 +2582,7 @@
         app.focusSearch();
       } else if (e.key === 'Escape') {
         document.getElementById('searchResults')?.classList.remove('open');
+        app.closeSearchModal();
         app.closeEdtModal();
       }
     });
