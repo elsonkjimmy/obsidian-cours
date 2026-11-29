@@ -1551,6 +1551,21 @@
       .fc-reveal-btn { display: none !important; }
     }
 
+    .offline-pill {
+      display: none;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.25rem 0.6rem;
+      border-radius: 9999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      background: rgba(245, 158, 11, 0.12);
+      color: var(--warning);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      white-space: nowrap;
+    }
+    .offline-pill.visible { display: inline-flex; }
+
     /* Footer */
     .footer {
       border-top: 1px solid var(--border);
@@ -1587,6 +1602,10 @@
       </div>
 
       <div class="header-actions">
+        <span class="offline-pill" id="offlinePill" title="Mode hors-ligne actif (cache local)">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="2" x2="22" y1="2" y2="22"/><path d="M8.5 16.5a5 5 0 0 1 7 0"/><path d="M2 8.82a15 15 0 0 1 4.17-2.65"/><path d="M10.66 5c4.01-.36 8.14.9 11.34 3.76"/><path d="M16.85 11.25a10 10 0 0 1 2.22 1.68"/><path d="M5 13a10 10 0 0 1 5.24-2.76"/><line x1="12" x2="12.01" y1="20" y2="20"/></svg>
+          Hors-ligne
+        </span>
         <button class="btn-icon mobile-search-btn" onclick="app.openSearchModal()" title="Rechercher" aria-label="Rechercher">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
         </button>
@@ -2047,6 +2066,9 @@
         document.getElementById('badgeL2').innerText = DATA.l2.length;
         this.updateThemeBtn();
         this.applyFontSize();
+        this.updateOfflineStatus();
+        window.addEventListener('online', () => this.updateOfflineStatus());
+        window.addEventListener('offline', () => this.updateOfflineStatus());
         window.addEventListener('scroll', () => this.updateScrollProgress(), { passive: true });
         window.addEventListener('hashchange', () => this.applyHash());
         if (window.location.hash) {
@@ -2061,6 +2083,11 @@
         if (!btn) return;
         const isLight = document.documentElement.classList.contains('light');
         btn.innerHTML = icon(isLight ? 'moon' : 'sun', 16);
+      }
+
+      updateOfflineStatus() {
+        const pill = document.getElementById('offlinePill');
+        if (pill) pill.classList.toggle('visible', !navigator.onLine);
       }
 
       getNoteKey(course, note) {
