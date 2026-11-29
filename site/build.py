@@ -205,6 +205,9 @@ def generate_html(data):
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mermaid@10.9.3/dist/mermaid.min.js" crossorigin="anonymous"></script>
   <style>
     :root {
       --bg: #07090e;
@@ -998,6 +1001,98 @@ def generate_html(data):
       border-top: 1px solid var(--border);
       margin: 2rem 0;
     }
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      margin: 1.5rem 0;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+    }
+    .table-wrap table {
+      margin: 0;
+      border: none;
+    }
+    .code-lang {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      color: #8b949e;
+      margin-left: 0.6rem;
+      letter-spacing: 0.05em;
+    }
+
+    /* Obsidian Callouts */
+    .callout {
+      border-radius: var(--radius);
+      padding: 1.1rem 1.35rem;
+      margin: 1.5rem 0;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      background: var(--primary-light);
+    }
+    .callout-title {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: var(--text-main);
+      margin-bottom: 0.5rem;
+    }
+    .callout-body p:last-child, .callout-body ul:last-child, .callout-body ol:last-child {
+      margin-bottom: 0;
+    }
+    .callout-warning, .callout-caution {
+      border-left-color: #f59e0b;
+      background: rgba(245, 158, 11, 0.1);
+    }
+    .callout-important {
+      border-left-color: #f43f5e;
+      background: rgba(244, 63, 94, 0.1);
+    }
+    .callout-tip {
+      border-left-color: #10b981;
+      background: rgba(16, 185, 129, 0.1);
+    }
+    .callout-info, .callout-note {
+      border-left-color: #3b82f6;
+      background: rgba(59, 130, 246, 0.1);
+    }
+
+    /* Math & Mermaid */
+    .math-block {
+      margin: 1.25rem 0;
+      padding: 1rem 1.25rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow-x: auto;
+      text-align: center;
+    }
+    .mermaid-wrap {
+      margin: 1.5rem 0;
+      padding: 1.25rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow-x: auto;
+      display: flex;
+      justify-content: center;
+    }
+    .mermaid svg {
+      max-width: 100%;
+      height: auto;
+    }
+    .md-figure {
+      margin: 1.5rem 0;
+      text-align: center;
+    }
+    .md-figure img {
+      max-width: 100%;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-card);
+    }
 
     /* Footer */
     .footer {
@@ -1687,7 +1782,48 @@ def generate_html(data):
 
       renderDoc() {
         const note = this.activeCourse.notes[this.activeNoteIdx];
-        document.getElementById('docMarkdown').innerHTML = renderMarkdown(note.content);
+        const container = document.getElementById('docMarkdown');
+        container.innerHTML = renderMarkdown(note.content);
+        this.renderMathAndDiagrams(container);
+      }
+
+      renderMathAndDiagrams(container) {
+        // Render KaTeX math
+        if (window.katex) {
+          container.querySelectorAll('.math-block, .math-inline').forEach(el => {
+            const tex = el.dataset.tex;
+            if (!tex) return;
+            try {
+              window.katex.render(tex, el, {
+                displayMode: el.classList.contains('math-block'),
+                throwOnError: false
+              });
+            } catch (e) {}
+          });
+        }
+
+        // Render Mermaid diagrams
+        if (window.mermaid) {
+          const isLight = document.documentElement.classList.contains('light');
+          window.mermaid.initialize({
+            startOnLoad: false,
+            theme: isLight ? 'default' : 'dark',
+            securityLevel: 'loose',
+            fontFamily: 'Plus Jakarta Sans, sans-serif'
+          });
+          const nodes = container.querySelectorAll('.mermaid');
+          nodes.forEach((node, idx) => {
+            if (!node.dataset.mermaidSrc) {
+              node.dataset.mermaidSrc = node.textContent.trim();
+            } else {
+              node.removeAttribute('data-processed');
+              node.textContent = node.dataset.mermaidSrc;
+            }
+          });
+          if (nodes.length > 0) {
+            window.mermaid.run({ nodes: Array.from(nodes) }).catch(() => {});
+          }
+        }
       }
 
       closeReader() {
