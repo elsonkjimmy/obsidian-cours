@@ -1763,6 +1763,77 @@ def generate_html(data):
     }
     .offline-pill.visible { display: inline-flex; }
 
+    /* Pinned Favorites & Local Quick Notes */
+    .pinned-section { margin-bottom: 1.75rem; }
+    .pinned-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .pinned-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.42rem 0.78rem;
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .pinned-chip:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--primary);
+    }
+    .pinned-chip-code {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--primary);
+    }
+    .local-note-box {
+      margin-top: 2rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.85rem 1rem;
+    }
+    .local-note-box summary {
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: var(--text-main);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      list-style: none;
+    }
+    .local-note-box summary::-webkit-details-marker { display: none; }
+    .local-note-textarea {
+      width: 100%;
+      min-height: 90px;
+      margin-top: 0.75rem;
+      padding: 0.65rem 0.8rem;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 0.86rem;
+      line-height: 1.55;
+      resize: vertical;
+      outline: none;
+    }
+    .local-note-textarea:focus {
+      border-color: var(--primary);
+    }
+    @media print {
+      .local-note-box, .pinned-section { display: none !important; }
+    }
+
     /* Footer */
     .footer {
       border-top: 1px solid var(--border);
@@ -1876,6 +1947,7 @@ def generate_html(data):
             <div class="doc-meta-bar" id="docMetaBar"></div>
             <div id="docToc"></div>
             <div id="docMarkdown" class="prose"></div>
+            <div id="docQuickNote"></div>
             <div id="docPager" class="doc-pager"></div>
           </div>
         </article>
@@ -1976,7 +2048,9 @@ def generate_html(data):
       'flame': '<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
       'user': '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
       'list': '<line x1="8" x2="21" y1="6" y2="6"/><line x1="8" x2="21" y1="12" y2="12"/><line x1="8" x2="21" y1="18" y2="18"/><line x1="3" x2="3.01" y1="6" y2="6"/><line x1="3" x2="3.01" y1="12" y2="12"/><line x1="3" x2="3.01" y1="18" y2="18"/>',
-      'x': '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>'
+      'x': '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+      'bookmark': '<path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/>',
+      'edit': '<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>'
     };
 
     function icon(name, size = 16, cls = '') {
@@ -2255,6 +2329,8 @@ def generate_html(data):
         this.fontSize = parseInt(localStorage.getItem('ict_fontsize') || '15', 10);
         this.flashcardsMode = false;
         this.revisedMap = JSON.parse(localStorage.getItem('ict_revised') || '{}');
+        this.pinnedMap = JSON.parse(localStorage.getItem('ict_pinned') || '{}');
+        this.notesMap = JSON.parse(localStorage.getItem('ict_mynotes') || '{}');
         this.init();
       }
 
@@ -2307,6 +2383,50 @@ def generate_html(data):
         localStorage.setItem('ict_revised', JSON.stringify(this.revisedMap));
         this.renderSidebar();
         this.renderDocMeta();
+      }
+
+      isPinned(course, note) {
+        return !!this.pinnedMap[this.getNoteKey(course, note)];
+      }
+
+      togglePin() {
+        if (!this.activeCourse) return;
+        const note = this.activeCourse.notes[this.activeNoteIdx];
+        const key = this.getNoteKey(this.activeCourse, note);
+        if (this.pinnedMap[key]) {
+          delete this.pinnedMap[key];
+        } else {
+          this.pinnedMap[key] = true;
+        }
+        localStorage.setItem('ict_pinned', JSON.stringify(this.pinnedMap));
+        this.renderDocMeta();
+      }
+
+      renderPinnedBanner(courses) {
+        const pinned = [];
+        for (const c of courses) {
+          c.notes.forEach((n, idx) => {
+            if (this.isPinned(c, n)) {
+              pinned.push({ course: c, note: n, idx });
+            }
+          });
+        }
+        if (!pinned.length) return '';
+        const chips = pinned.map(p => `
+          <button class="pinned-chip" onclick="app.openSearchResult('${p.course.level}', '${p.course.code}', ${p.idx})">
+            ${icon('bookmark', 13)}
+            <span class="pinned-chip-code">${p.course.code}</span>
+            <span>${p.note.slug}</span>
+          </button>
+        `).join('');
+        return `
+          <div class="pinned-section">
+            <div class="section-header">
+              <span class="section-title">${icon('bookmark', 14)} Fiches épinglées</span>
+            </div>
+            <div class="pinned-grid">${chips}</div>
+          </div>
+        `;
       }
 
       getCourseProgress(course) {
@@ -2484,6 +2604,7 @@ def generate_html(data):
           </div>
 
           ${todayHtml}
+          ${this.renderPinnedBanner(courses)}
 
           <div class="section-header">
             <span class="section-title">${icon('book', 14)} Unités d'enseignement</span>
@@ -2832,6 +2953,7 @@ def generate_html(data):
         const c = this.activeCourse;
         const note = c.notes[this.activeNoteIdx];
         const isRev = this.isRevised(c, note);
+        const isPin = this.isPinned(c, note);
         const bar = document.getElementById('docMetaBar');
         const fcBtn = this.hasFlashcards
           ? `<button class="btn-tool ${this.flashcardsMode ? 'active' : ''}" onclick="app.toggleFlashcards()">${icon('sparkles', 13)} Flashcards</button>`
@@ -2840,6 +2962,7 @@ def generate_html(data):
           <span class="doc-read-time">${icon('clock', 14)} ~${note.read_time || 1} min${c.prof ? ` · Prof. ${c.prof}` : ''}</span>
           <div class="doc-actions-group">
             ${fcBtn}
+            <button class="btn-tool ${isPin ? 'active' : ''}" onclick="app.togglePin()" title="Épingler cette fiche">${icon('bookmark', 13)} ${isPin ? 'Épinglée' : 'Épingler'}</button>
             <button class="btn-tool" onclick="app.changeFontSize(-1)" title="Réduire le texte">A-</button>
             <button class="btn-tool" onclick="app.changeFontSize(1)" title="Agrandir le texte">A+</button>
             <button class="btn-tool" onclick="window.print()" title="Imprimer / PDF">PDF</button>
@@ -2848,6 +2971,34 @@ def generate_html(data):
             </button>
           </div>
         `;
+      }
+
+      renderQuickNote() {
+        const c = this.activeCourse;
+        const note = c.notes[this.activeNoteIdx];
+        const key = this.getNoteKey(c, note);
+        const val = (this.notesMap[key] || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        const hasNote = val.trim().length > 0;
+        const box = document.getElementById('docQuickNote');
+        if (!box) return;
+        box.innerHTML = `
+          <details class="local-note-box" ${hasNote ? 'open' : ''}>
+            <summary>${icon('edit', 14)} Mes notes rapides (enregistrées sur cet appareil)${hasNote ? ' · 1 note' : ''}</summary>
+            <textarea class="local-note-textarea" placeholder="Écris un mémo, un point à demander au prof ou un exercice à refaire..." oninput="app.saveQuickNote(this.value)">${val}</textarea>
+          </details>
+        `;
+      }
+
+      saveQuickNote(val) {
+        if (!this.activeCourse) return;
+        const note = this.activeCourse.notes[this.activeNoteIdx];
+        const key = this.getNoteKey(this.activeCourse, note);
+        if (val.trim()) {
+          this.notesMap[key] = val;
+        } else {
+          delete this.notesMap[key];
+        }
+        localStorage.setItem('ict_mynotes', JSON.stringify(this.notesMap));
       }
 
       renderDoc() {
@@ -2861,6 +3012,7 @@ def generate_html(data):
         this.setupFlashcards(container);
         this.applyFontSize();
         this.renderDocMeta();
+        this.renderQuickNote();
         this.updateScrollProgress();
 
         const tocEl = document.getElementById('docToc');
