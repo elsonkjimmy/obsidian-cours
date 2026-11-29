@@ -267,6 +267,8 @@ def generate_html(data):
     body {
       font-family: var(--font-sans);
       background: var(--bg);
+      background-image: radial-gradient(ellipse 80% 35% at 50% -10%, rgba(99, 102, 241, 0.09), transparent);
+      background-repeat: no-repeat;
       color: var(--text-main);
       min-height: 100vh;
       display: flex;
@@ -614,10 +616,14 @@ def generate_html(data):
       flex-direction: column;
       justify-content: space-between;
       cursor: pointer;
-      transition: border-color 0.15s, background 0.15s, transform 0.15s;
-      box-shadow: var(--shadow-sm);
+      transition: border-color 0.15s, background 0.15s, transform 0.15s, opacity 0.15s;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), var(--shadow-sm);
+    }
+    .card.card-empty {
+      opacity: 0.72;
     }
     .card:hover {
+      opacity: 1;
       background: var(--bg-card-hover);
       border-color: var(--border-strong);
       transform: translateY(-1px);
@@ -1577,6 +1583,11 @@ def generate_html(data):
       .mobile-search-btn { display: flex; }
       .brand-info span { display: inline; font-size: 0.72rem; }
       .main-body { padding: 1rem 1rem 5.5rem; }
+      .overview-bar { padding-bottom: 1rem; margin-bottom: 1.25rem; }
+      .overview-title h2 { font-size: 1.28rem; }
+      .filter-pills-row { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 0.25rem; }
+      .filter-pills-row::-webkit-scrollbar { display: none; }
+      .pill-btn { flex-shrink: 0; }
       .nav-tabs { display: none; }
       .mobile-bottom-nav { display: flex; }
       .courses-grid, .edt-cards-list { grid-template-columns: 1fr; }
@@ -2243,6 +2254,8 @@ def generate_html(data):
           filtered = courses.filter(c => c.code.toLowerCase().includes(q) || c.title.toLowerCase().includes(q) || (c.prof && c.prof.toLowerCase().includes(q)));
         }
 
+        filtered = [...filtered].sort((a, b) => (b.has_content ? 1 : 0) - (a.has_content ? 1 : 0));
+
         const totalNotes = courses.reduce((acc, c) => acc + c.notes_count, 0);
         const totalRevised = courses.reduce((acc, c) => acc + this.getCourseProgress(c).done, 0);
         let todayHtml = isL3 ? this.renderTodayBanner() : '';
@@ -2260,7 +2273,7 @@ def generate_html(data):
             : '';
 
           return `
-          <div class="card" onclick="app.openCourse('${c.code}', '${c.level}')">
+          <div class="card ${c.has_content ? '' : 'card-empty'}" onclick="app.openCourse('${c.code}', '${c.level}')">
             <div>
               <div class="card-meta-row">
                 <div class="card-icon-code">
