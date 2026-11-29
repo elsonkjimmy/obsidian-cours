@@ -1,0 +1,19 @@
+{
+  "name": "ICT4D · L3 — Cours UY1",
+  "short_name": "ICT4D L3",
+  "description": "Portail de cours, emploi du temps S107 et fiches de révision — Filière ICT4D, Université de Yaoundé I",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#09090b",
+  "theme_color": "#09090b",
+  "lang": "fr",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
