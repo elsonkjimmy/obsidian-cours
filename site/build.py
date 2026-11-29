@@ -1084,77 +1084,261 @@ def generate_html(data):
   <script>
     const DATA = """ + data_json + """;
 
-    // Clean Markdown Renderer
-    function renderMarkdown(md) {
+    function slugifyHeading(text) {
+      return 'sec-' + text.toLowerCase()
+        .replace(/<[^>]+>/g, '')
+        .normalize('NFD').replace(/[\\u0300-\\u036f]/g, '')
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '');
+    }
+
+    // Robust Obsidian-compatible Markdown Renderer
+    function renderMarkdown(md, tocOut = null) {
       if (!md) return "";
-      let html = md;
 
-      // Escape raw HTML
-      html = html.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      const codeBlocks = [];
+      const mathBlocks = [];
+      const inlineCodes = [];
 
-      // Obsidian Callouts
-      html = html.replace(/^&gt;\\s*\\[!(NOTE|INFO|TIP|WARNING|IMPORTANT|CAUTION)\\]\\s*(.*)$/gim, (m, type, t) => {
-        return `<blockquote style="border-left-color: #6366f1;"><strong>💡 ${t || type}</strong><br>`;
-      });
+      let text = md.replace(/\\r\\n/g, '\\n');
 
-      // Regular blockquotes
-      html = html.replace(/^&gt;\\s*(.*)$/gim, '<blockquote>$1</blockquote>');
-
-      // Fenced code blocks with macOS header
-      html = html.replace(/```([a-z0-9_-]*)\\n([\\s\\S]*?)```/gim, (m, lang, code) => {
-        return `<div class="code-box"><div class="code-header"><div class="mac-dots"><div class="mac-dot red"></div><div class="mac-dot yellow"></div><div class="mac-dot green"></div></div><button class="copy-pill" onclick="app.copyCode(this)">Copier</button></div><pre><code>${code.trim()}</code></pre></div>`;
-      });
-
-      // Inline code
-      html = html.replace(/`([^`]+)`/g, '<code>$1</code>');
-
-      // Headings
-      html = html.replace(/^###### (.*$)/gim, '<h6>$1</h6>');
-      html = html.replace(/^##### (.*$)/gim, '<h5>$1</h5>');
-      html = html.replace(/^#### (.*$)/gim, '<h4>$1</h4>');
-      html = html.replace(/^### (.*$)/gim, '<h3>$1</h3>');
-      html = html.replace(/^## (.*$)/gim, '<h2>$1</h2>');
-      html = html.replace(/^# (.*$)/gim, '<h1>$1</h1>');
-
-      // Horizontal Rules
-      html = html.replace(/^---$/gim, '<hr>');
-
-      // Bold & Italic
-      html = html.replace(/\\*\\*([^\\*]+)\\*\\*/g, '<strong>$1</strong>');
-      html = html.replace(/\\*([^\\*]+)\\*/g, '<em>$1</em>');
-
-      // Wikilinks
-      html = html.replace(/\\[\\[([^\\]\\|]+)\\|([^\\]]+)\\]\\]/g, (m, target, label) => {
-        return `<a class="wikilink" onclick="app.openWikilink('${target.trim()}')">${label.trim()}</a>`;
-      });
-      html = html.replace(/\\[\\[([^\\]]+)\\]\\]/g, (m, target) => {
-        return `<a class="wikilink" onclick="app.openWikilink('${target.trim()}')">${target.trim()}</a>`;
-      });
-
-      // Tables
-      html = html.replace(/^\\|(.+)\\|\\s*\\n\\|([\\s\\-:|]+)\\|\\s*\\n((\\|.*\\|\\s*\\n?)*)/gim, (m, header, div, rows) => {
-        const ths = header.split('|').filter(c => c.trim()).map(c => `<th>${c.trim()}</th>`).join('');
-        const trs = rows.trim().split('\\n').map(r => {
-          const tds = r.split('|').filter(c => c.trim()).map(c => `<td>${c.trim()}</td>`).join('');
-          return `<tr>${tds}</tr>`;
-        }).join('');
-        return `<table><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table>`;
-      });
-
-      // Lists
-      html = html.replace(/^\\s*-\\s+(.*)$/gim, '<li>$1</li>');
-      html = html.replace(/(<li>.*<\\/li>)/gim, '<ul>$1</ul>');
-      html = html.replace(/<\\/ul>\\s*<ul>/gim, '');
-
-      // Paragraphs
-      html = html.split('\\n\\n').map(p => {
-        p = p.trim();
-        if (!p) return '';
-        if (p.startsWith('<h') || p.startsWith('<div') || p.startsWith('<blockquote') || p.startsWith('<table') || p.startsWith('<ul')) {
-          return p;
+      // 1. Isolate fenced code blocks (including mermaid)
+      text = text.replace(/```([a-z0-9_-]*)\\n([\\s\\S]*?)```/gim, (m, lang, code) => {
+        const idx = codeBlocks.length;
+        const cleanLang = (lang || '').trim().toLowerCase();
+        if (cleanLang === 'mermaid') {
+          codeBlocks.push(`<div class="mermaid-wrap"><div class="mermaid">${code.trim()}</div></div>`);
+        } else {
+          const escaped = code.trim().replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+          const langBadge = cleanLang ? `<span class="code-lang">${cleanLang}</span>` : '';
+          codeBlocks.push(
+            `<div class="code-box"><div class="code-header"><div class="mac-dots"><div class="mac-dot red"></div><div class="mac-dot yellow"></div><div class="mac-dot green"></div>${langBadge}</div><button class="copy-pill" onclick="app.copyCode(this)">Copier</button></div><pre><code>${escaped}</code></pre></div>`
+          );
         }
-        return `<p>${p.replace(/\\n/g, '<br>')}</p>`;
-      }).join('\\n');
+        return `\\n@@CODE_BLOCK_${idx}@@\\n`;
+      });
+
+      // 2. Isolate display math $$...$$
+      text = text.replace(/(?<!\\\\)\\$\\$([\\s\\S]+?)\\$\\$/g, (m, tex) => {
+        const idx = mathBlocks.length;
+        mathBlocks.push({ display: true, tex: tex.trim() });
+        return `\\n@@MATH_BLOCK_${idx}@@\\n`;
+      });
+
+      // 3. Isolate inline math $...$
+      text = text.replace(/(?<!\\\\)\\$([^\\n$]+?)\\$/g, (m, tex) => {
+        const idx = mathBlocks.length;
+        mathBlocks.push({ display: false, tex: tex.trim() });
+        return `@@MATH_BLOCK_${idx}@@`;
+      });
+
+      // 4. Isolate inline code `...`
+      text = text.replace(/`([^`\\n]+)`/g, (m, code) => {
+        const idx = inlineCodes.length;
+        const escaped = code.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        inlineCodes.push(`<code>${escaped}</code>`);
+        return `@@INLINE_CODE_${idx}@@`;
+      });
+
+      // 5. Escape remaining raw HTML
+      text = text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+      function formatInline(str) {
+        // Obsidian image embeds ![[file]] or ![[file|alt]]
+        str = str.replace(/!\\[\\[([^\\]\\|]+)(?:\\|([^\\]]+))?\\]\\]/g, (m, file, alt) => {
+          const f = file.trim();
+          const a = (alt || f).trim();
+          return `<figure class="md-figure"><img src="assets/${encodeURIComponent(f)}" alt="${a}" loading="lazy"></figure>`;
+        });
+        // Standard markdown images ![alt](url)
+        str = str.replace(/!\\[([^\\]]*)\\]\\(([^)]+)\\)/g, (m, alt, url) => {
+          return `<figure class="md-figure"><img src="${url.trim()}" alt="${alt.trim()}" loading="lazy"></figure>`;
+        });
+        // Standard markdown links [label](url)
+        str = str.replace(/\\[([^\\]]+)\\]\\(([^)]+)\\)/g, (m, label, url) => {
+          return `<a href="${url.trim()}" target="_blank" rel="noopener noreferrer">${label}</a>`;
+        });
+        // Wikilinks [[target|label]] and [[target]]
+        str = str.replace(/\\[\\[([^\\]\\|]+)\\|([^\\]]+)\\]\\]/g, (m, target, label) => {
+          const safeTarget = target.trim().replace(/'/g, "\\\\'");
+          return `<a class="wikilink" onclick="app.openWikilink('${safeTarget}')">${label.trim()}</a>`;
+        });
+        str = str.replace(/\\[\\[([^\\]]+)\\]\\]/g, (m, target) => {
+          const safeTarget = target.trim().replace(/'/g, "\\\\'");
+          const display = target.includes('#') ? target.split('#').pop() : target;
+          return `<a class="wikilink" onclick="app.openWikilink('${safeTarget}')">${display.trim()}</a>`;
+        });
+        // Bold, Italic, Strikethrough
+        str = str.replace(/\\*\\*\\*([^*]+)\\*\\*\\*/g, '<strong><em>$1</em></strong>');
+        str = str.replace(/\\*\\*([^*]+)\\*\\*/g, '<strong>$1</strong>');
+        str = str.replace(/(^|[^\\w*])\\*([^\\s*][^*]*?)\\*(?!\\w)/g, '$1<em>$2</em>');
+        str = str.replace(/~~([^~]+)~~/g, '<del>$1</del>');
+        return str;
+      }
+
+      function renderLinesBlock(lines) {
+        const out = [];
+        let i = 0;
+
+        while (i < lines.length) {
+          const line = lines[i];
+          const trimmed = line.trim();
+
+          if (!trimmed) {
+            i++;
+            continue;
+          }
+
+          // Placeholder block
+          if (/^@@(CODE|MATH)_BLOCK_\\d+@@$/.test(trimmed)) {
+            out.push(trimmed);
+            i++;
+            continue;
+          }
+
+          // Horizontal rule
+          if (/^(-{3,}|\\*{3,}|_{3,})$/.test(trimmed)) {
+            out.push('<hr>');
+            i++;
+            continue;
+          }
+
+          // Headings
+          const hMatch = trimmed.match(/^(#{1,6})\\s+(.*)$/);
+          if (hMatch) {
+            const level = hMatch[1].length;
+            const rawText = hMatch[2].trim();
+            const id = slugifyHeading(rawText);
+            if (tocOut && level >= 2 && level <= 3) {
+              tocOut.push({ level, text: rawText.replace(/\\*\\*|\\*|`|\\[\\[|\\]\\]/g, ''), id });
+            }
+            out.push(`<h${level} id="${id}">${formatInline(rawText)}</h${level}>`);
+            i++;
+            continue;
+          }
+
+          // Blockquotes & Obsidian Callouts
+          if (trimmed.startsWith('&gt;')) {
+            const quoteLines = [];
+            while (i < lines.length && lines[i].trim().startsWith('&gt;')) {
+              quoteLines.push(lines[i].trim().replace(/^&gt;\\s?/, ''));
+              i++;
+            }
+            const first = quoteLines[0] || '';
+            const calloutMatch = first.match(/^\\[!(NOTE|INFO|TIP|WARNING|IMPORTANT|CAUTION|EXAMPLE|QUESTION)\\]\\s*(.*)$/i);
+            if (calloutMatch) {
+              const type = calloutMatch[1].toUpperCase();
+              const customTitle = calloutMatch[2].trim();
+              const icons = {
+                NOTE: '📝', INFO: 'ℹ️', TIP: '💡', WARNING: '⚠️',
+                IMPORTANT: '🔥', CAUTION: '🚨', EXAMPLE: '🧪', QUESTION: '❓'
+              };
+              const bodyHtml = renderLinesBlock(quoteLines.slice(1));
+              out.push(
+                `<div class="callout callout-${type.toLowerCase()}"><div class="callout-title"><span>${icons[type] || '📌'}</span><span>${formatInline(customTitle || type)}</span></div><div class="callout-body">${bodyHtml}</div></div>`
+              );
+            } else {
+              const bodyHtml = renderLinesBlock(quoteLines);
+              out.push(`<blockquote>${bodyHtml}</blockquote>`);
+            }
+            continue;
+          }
+
+          // Tables
+          if (trimmed.startsWith('|') && i + 1 < lines.length && /^\\|[\\s\\-:|]+\\|$/.test(lines[i + 1].trim())) {
+            const splitRow = (row) => {
+              let r = row.trim();
+              if (r.startsWith('|')) r = r.slice(1);
+              if (r.endsWith('|')) r = r.slice(0, -1);
+              return r.split('|').map(c => c.trim());
+            };
+            const headers = splitRow(trimmed);
+            i += 2; // skip header & separator
+            const rows = [];
+            while (i < lines.length && lines[i].trim().startsWith('|')) {
+              rows.push(splitRow(lines[i]));
+              i++;
+            }
+            const ths = headers.map(h => `<th>${formatInline(h)}</th>`).join('');
+            const trs = rows.map(r => `<tr>${r.map(c => `<td>${formatInline(c)}</td>`).join('')}</tr>`).join('');
+            out.push(`<div class="table-wrap"><table><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table></div>`);
+            continue;
+          }
+
+          // Lists (ordered & unordered, with nesting)
+          const listMatch = line.match(/^(\\s*)([-*+]|\\d+\\.)\\s+(.*)$/);
+          if (listMatch) {
+            const listItems = [];
+            while (i < lines.length) {
+              const lm = lines[i].match(/^(\\s*)([-*+]|\\d+\\.)\\s+(.*)$/);
+              if (!lm) break;
+              listItems.push({
+                indent: lm[1].length,
+                ordered: /\\d+\\./.test(lm[2]),
+                text: lm[3]
+              });
+              i++;
+            }
+
+            const buildList = (items, minIndent) => {
+              if (!items.length) return '';
+              const tag = items[0].ordered ? 'ol' : 'ul';
+              let res = `<${tag}>`;
+              let idx = 0;
+              while (idx < items.length) {
+                const cur = items[idx];
+                res += `<li>${formatInline(cur.text)}`;
+                const sub = [];
+                while (idx + 1 < items.length && items[idx + 1].indent > cur.indent) {
+                  idx++;
+                  sub.push(items[idx]);
+                }
+                if (sub.length) {
+                  res += buildList(sub, sub[0].indent);
+                }
+                res += `</li>`;
+                idx++;
+              }
+              res += `</${tag}>`;
+              return res;
+            };
+
+            out.push(buildList(listItems, listItems[0].indent));
+            continue;
+          }
+
+          // Paragraph
+          const paraLines = [];
+          while (i < lines.length) {
+            const l = lines[i];
+            const t = l.trim();
+            if (!t || /^(#{1,6}\\s|&gt;|[-*+]\\s|\\d+\\.\\s|\\||-{3,}|\\*{3,}|@@(CODE|MATH)_BLOCK_\\d+@@)/.test(t)) {
+              break;
+            }
+            paraLines.push(t);
+            i++;
+          }
+          if (paraLines.length) {
+            out.push(`<p>${formatInline(paraLines.join('<br>'))}</p>`);
+          }
+        }
+
+        return out.join('\\n');
+      }
+
+      let html = renderLinesBlock(text.split('\\n'));
+
+      // Restore placeholders
+      html = html.replace(/@@INLINE_CODE_(\\d+)@@/g, (m, idx) => inlineCodes[idx] || '');
+      html = html.replace(/@@MATH_BLOCK_(\\d+)@@/g, (m, idx) => {
+        const item = mathBlocks[idx];
+        if (!item) return '';
+        const esc = item.tex.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        return item.display
+          ? `<div class="math-block" data-tex="${esc.replace(/"/g, '&quot;')}">$$${esc}$$</div>`
+          : `<span class="math-inline" data-tex="${esc.replace(/"/g, '&quot;')}">$${esc}$</span>`;
+      });
+      html = html.replace(/@@CODE_BLOCK_(\\d+)@@/g, (m, idx) => codeBlocks[idx] || '');
 
       return html;
     }
@@ -1313,7 +1497,7 @@ def generate_html(data):
               <h3>⚡ Planning d'Aujourd'hui (${today})</h3>
               <span class="room-badge">📍 Salle S107</span>
             </div>
-            ${items ? `<div class="today-grid">${items}</div>` : '<p style="color:var(--text-muted);">Aucun cours prévu aujourd\'hui. Bonnes révisions !</p>'}
+            ${items ? `<div class="today-grid">${items}</div>` : '<p style="color:var(--text-muted);">Aucun cours prévu aujourd\\'hui. Bonnes révisions !</p>'}
           </div>
         `;
       }
@@ -1409,25 +1593,65 @@ def generate_html(data):
         this.showReader();
       }
 
-      openWikilink(target) {
-        target = target.trim();
-        let found = DATA.l3.find(c => c.code === target);
+      openWikilink(rawTarget) {
+        let target = rawTarget.trim();
+        let heading = '';
+        if (target.includes('#')) {
+          const parts = target.split('#');
+          target = parts[0].trim();
+          heading = parts[1].trim();
+        }
+        target = target.replace(/\\.md$/i, '');
+
+        if (target === 'EDT-S1' || target.endsWith('/EDT-S1')) {
+          this.setView('edt');
+          return;
+        }
+        if (target === 'Cours/L2/' || target === 'Cours/L2') {
+          this.setView('l2');
+          return;
+        }
+        if (target.includes('/')) {
+          target = target.split('/').filter(Boolean).pop();
+        }
+
+        let found = DATA.l3.find(c => c.code.toLowerCase() === target.toLowerCase());
         let lvl = 'L3';
         if (!found) {
-          found = DATA.l2.find(c => c.code === target);
+          found = DATA.l2.find(c => c.code.toLowerCase() === target.toLowerCase());
           lvl = 'L2';
         }
         if (found) {
           this.openCourse(found.code, lvl);
+          if (heading) {
+            setTimeout(() => {
+              const el = document.getElementById(slugifyHeading(heading));
+              if (el) el.scrollIntoView({ behavior: 'smooth' });
+            }, 60);
+          }
           return;
         }
 
-        for (const c of [...DATA.l3, ...DATA.l2]) {
-          const idx = c.notes.findIndex(n => n.slug === target || n.filename === target + '.md');
+        // Prefer searching inside active course first if open
+        const pools = this.activeCourse
+          ? [this.activeCourse, ...DATA.l3, ...DATA.l2]
+          : [...DATA.l3, ...DATA.l2];
+
+        for (const c of pools) {
+          const idx = c.notes.findIndex(n =>
+            n.slug.toLowerCase() === target.toLowerCase() ||
+            n.filename.toLowerCase() === (target + '.md').toLowerCase()
+          );
           if (idx !== -1) {
             this.activeCourse = c;
             this.activeNoteIdx = idx;
             this.showReader();
+            if (heading) {
+              setTimeout(() => {
+                const el = document.getElementById(slugifyHeading(heading));
+                if (el) el.scrollIntoView({ behavior: 'smooth' });
+              }, 60);
+            }
             return;
           }
         }
@@ -1482,7 +1706,7 @@ def generate_html(data):
 
       copyCode(btn) {
         const pre = btn.closest('.code-box').querySelector('code');
-        if (code) {
+        if (pre) {
           navigator.clipboard.writeText(pre.innerText).then(() => {
             btn.innerText = 'Copié !';
             setTimeout(() => btn.innerText = 'Copier', 2000);
