@@ -1301,6 +1301,80 @@ def generate_html(data):
       }
     }
 
+    /* Full-text Search Dropdown */
+    .search-results-dropdown {
+      display: none;
+      position: absolute;
+      top: calc(100% + 0.5rem);
+      left: 0;
+      right: 0;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+      max-height: 70vh;
+      overflow-y: auto;
+      z-index: 90;
+    }
+    .search-results-dropdown.open {
+      display: block;
+    }
+    .search-result-item {
+      padding: 0.85rem 1rem;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .search-result-item:last-child {
+      border-bottom: none;
+    }
+    .search-result-item:hover {
+      background: var(--bg-card-hover);
+    }
+    .search-res-top {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.25rem;
+    }
+    .search-res-code {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.12rem 0.45rem;
+      border-radius: 4px;
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+    .search-res-title {
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: var(--text-main);
+    }
+    .search-res-snippet {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .search-res-snippet mark {
+      background: rgba(99, 102, 241, 0.28);
+      color: var(--text-main);
+      padding: 0 2px;
+      border-radius: 3px;
+    }
+    @media (max-width: 768px) {
+      .search-results-dropdown {
+        position: fixed;
+        top: 62px;
+        left: 0.75rem;
+        right: 0.75rem;
+      }
+    }
+
     /* Footer */
     .footer {
       border-top: 1px solid var(--border);
@@ -1327,7 +1401,8 @@ def generate_html(data):
 
       <div class="search-wrapper">
         <span class="search-icon">🔍</span>
-        <input type="text" class="search-input" id="globalSearch" placeholder="Rechercher cours, notions, chapitres..." oninput="app.search(this.value)">
+        <input type="text" class="search-input" id="globalSearch" placeholder="Rechercher cours, formules, notions... ( / )" oninput="app.search(this.value)" onfocus="if(this.value.trim()) app.search(this.value)" autocomplete="off">
+        <div id="searchResults" class="search-results-dropdown"></div>
       </div>
 
       <div class="header-actions">
@@ -2213,10 +2288,75 @@ def generate_html(data):
 
       search(val) {
         this.searchQuery = val.trim();
-        if (document.getElementById('readerView').style.display === 'block') {
-          this.closeReader();
+        const dropdown = document.getElementById('searchResults');
+        if (!this.searchQuery || this.searchQuery.length < 2) {
+          dropdown.classList.remove('open');
+          dropdown.innerHTML = '';
+          if (document.getElementById('readerView').style.display !== 'block') {
+            this.render();
+          }
+          return;
         }
-        this.render();
+
+        const q = this.searchQuery.toLowerCase();
+        const results = [];
+        const allCourses = [...DATA.l3, ...DATA.l2];
+
+        for (const c of allCourses) {
+          for (let i = 0; i < c.notes.length; i++) {
+            const n = c.notes[i];
+            const inTitle = n.slug.toLowerCase().includes(q) || c.code.toLowerCase().includes(q) || c.title.toLowerCase().includes(q);
+            const idx = n.content.toLowerCase().indexOf(q);
+            if (inTitle || idx !== -1) {
+              let snippet = '';
+              if (idx !== -1) {
+                const start = Math.max(0, idx - 45);
+                const end = Math.min(n.content.length, idx + q.length + 75);
+                snippet = (start > 0 ? '...' : '') + n.content.slice(start, end).replace(/[#*`>$]/g, ' ').replace(/\\s+/g, ' ').trim() + (end < n.content.length ? '...' : '');
+              } else {
+                snippet = `${c.title} • ${n.read_time || 1} min de lecture`;
+              }
+              results.push({ course: c, noteIdx: i, note: n, snippet, score: inTitle ? 2 : 1 });
+            }
+          }
+        }
+
+        results.sort((a, b) => b.score - a.score);
+        const top = results.slice(0, 12);
+
+        const escReg = q.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&');
+        const hi = (str) => str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(new RegExp(`(${escReg})`, 'gi'), '<mark>$1</mark>');
+
+        if (top.length) {
+          dropdown.innerHTML = top.map(r => `
+            <div class="search-result-item" onclick="app.openSearchResult('${r.course.level}', '${r.course.code}', ${r.noteIdx})">
+              <div class="search-res-top">
+                <span class="search-res-code">${r.course.code} • ${r.course.level}</span>
+                <span class="search-res-title">${hi(r.note.slug)}</span>
+              </div>
+              <div class="search-res-snippet">${hi(r.snippet)}</div>
+            </div>
+          `).join('');
+        } else {
+          dropdown.innerHTML = `<div class="search-result-item"><div class="search-res-snippet">Aucun résultat pour « ${this.searchQuery.replace(/</g, '&lt;')} »</div></div>`;
+        }
+        dropdown.classList.add('open');
+
+        if (document.getElementById('readerView').style.display !== 'block' && this.currentView !== 'edt') {
+          this.render();
+        }
+      }
+
+      openSearchResult(level, code, noteIdx) {
+        const dropdown = document.getElementById('searchResults');
+        dropdown.classList.remove('open');
+        const pool = level === 'L2' ? DATA.l2 : DATA.l3;
+        const c = pool.find(item => item.code === code);
+        if (!c) return;
+        this.currentView = level === 'L2' ? 'l2' : 'l3';
+        this.activeCourse = c;
+        this.activeNoteIdx = noteIdx;
+        this.showReader();
       }
 
       copyCode(btn) {
@@ -2231,9 +2371,27 @@ def generate_html(data):
     }
 
     const app = new App();
-    if (localStorage.getItem('theme') === 'light') {
-      document.documentElement.classList.add('light');
-    }
+
+    // Close search dropdown on outside click
+    document.addEventListener('click', (e) => {
+      const wrap = document.querySelector('.search-wrapper');
+      const dropdown = document.getElementById('searchResults');
+      if (wrap && dropdown && !wrap.contains(e.target)) {
+        dropdown.classList.remove('open');
+      }
+    });
+
+    // Global keyboard shortcuts (/ or Ctrl+K to search, Escape to close modals/dropdown)
+    document.addEventListener('keydown', (e) => {
+      const tag = (e.target.tagName || '').toLowerCase();
+      if ((e.key === '/' && tag !== 'input' && tag !== 'textarea') || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k')) {
+        e.preventDefault();
+        app.focusSearch();
+      } else if (e.key === 'Escape') {
+        document.getElementById('searchResults')?.classList.remove('open');
+        app.closeEdtModal();
+      }
+    });
   </script>
 </body>
 </html>"""
