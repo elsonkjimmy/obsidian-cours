@@ -600,6 +600,47 @@ def generate_html(data):
       color: var(--text-muted);
       font-size: 0.875rem;
     }
+    .today-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .group-select {
+      font-family: var(--font-sans);
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--text-main);
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.22rem 0.5rem;
+      cursor: pointer;
+      outline: none;
+    }
+    .today-item.is-live {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+    .today-item.is-dimmed {
+      opacity: 0.45;
+    }
+    .today-item.is-dimmed:hover {
+      opacity: 1;
+    }
+    .live-badge {
+      font-size: 0.68rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 0.12rem 0.45rem;
+      border-radius: 9999px;
+      background: var(--accent-light);
+      color: var(--accent);
+    }
+    .live-badge.next {
+      background: var(--primary-light);
+      color: var(--primary);
+    }
 
     /* Course Grid & Cards */
     .courses-grid {
@@ -2089,7 +2130,8 @@ def generate_html(data):
         this.activeNoteIdx = 0;
         this.searchQuery = '';
         this.edtDay = 'Tous';
-        this.edtGroup = 'Tous';
+        this.favGroup = localStorage.getItem('ict_group') || 'Tous';
+        this.edtGroup = this.favGroup;
         this.revisedMap = JSON.parse(localStorage.getItem('ict_revised') || '{}');
         this.init();
       }
@@ -2327,27 +2369,64 @@ def generate_html(data):
         }).join('');
       }
 
+      setFavGroup(g) {
+        this.favGroup = g;
+        this.edtGroup = g;
+        localStorage.setItem('ict_group', g);
+        this.render();
+      }
+
+      getSlotStatus(timeStr) {
+        const m = timeStr.match(/(\d{1,2})h(\d{2})\s*[–-]\s*(\d{1,2})h(\d{2})/);
+        if (!m) return '';
+        const now = new Date();
+        const cur = now.getHours() * 60 + now.getMinutes();
+        const start = parseInt(m[1], 10) * 60 + parseInt(m[2], 10);
+        const end = parseInt(m[3], 10) * 60 + parseInt(m[4], 10);
+        if (cur >= start && cur <= end) return 'live';
+        if (cur < start && start - cur <= 180) return 'next';
+        return '';
+      }
+
       renderTodayBanner() {
         const days = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
         const today = days[new Date().getDay()];
         const todayList = (DATA.timetable || []).filter(s => s.day === today);
 
-        const items = todayList.map(item => `
-          <div class="today-item" onclick="app.openWikilink('${item.codes[0]}')">
-            <span class="today-time">${icon('clock', 13)} ${item.time}</span>
+        const groupOpts = ['Tous', 'G1', 'G2', 'G3', 'G4'].map(g =>
+          `<option value="${g}" ${this.favGroup === g ? 'selected' : ''}>${g === 'Tous' ? 'Tous groupes' : 'Mon groupe : ' + g}</option>`
+        ).join('');
+
+        const items = todayList.map(item => {
+          const isMine = this.favGroup === 'Tous' || item.group === this.favGroup;
+          const status = isMine ? this.getSlotStatus(item.time) : '';
+          const badge = status === 'live'
+            ? '<span class="live-badge">En cours</span>'
+            : (status === 'next' ? '<span class="live-badge next">Prochain</span>' : '');
+          const cls = `${status === 'live' ? 'is-live' : ''} ${!isMine ? 'is-dimmed' : ''}`;
+          return `
+          <div class="today-item ${cls}" onclick="app.openWikilink('${item.codes[0]}')">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:0.4rem;">
+              <span class="today-time">${icon('clock', 13)} ${item.time}</span>
+              ${badge}
+            </div>
             <div class="edt-chips">${this.renderSlotChips(item.codes)}</div>
             <div class="today-footer">
               <span>Groupe <strong>${item.group}</strong></span>
               <span>${icon('map-pin', 12)} ${item.room}</span>
             </div>
           </div>
-        `).join('');
+          `;
+        }).join('');
 
         return `
           <div class="today-section">
             <div class="section-header">
               <span class="section-title">${icon('calendar', 14)} Planning du jour · ${today}</span>
-              <span class="room-tag">${icon('map-pin', 12)} Salle S107</span>
+              <div class="today-controls">
+                <select class="group-select" aria-label="Mon groupe" onchange="app.setFavGroup(this.value)">${groupOpts}</select>
+                <span class="room-tag">${icon('map-pin', 12)} S107</span>
+              </div>
             </div>
             ${items ? `<div class="today-grid">${items}</div>` : '<div class="today-empty">Aucun cours prévu aujourd\\'hui. Bonnes révisions.</div>'}
           </div>
