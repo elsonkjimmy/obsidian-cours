@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ict4d-vault-v1';
+const CACHE_NAME = 'ict4d-vault-v2';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -7,9 +7,18 @@ const CORE_ASSETS = [
   './assets/EDT-ICTL3-S1.png'
 ];
 
+const CDN_ASSETS = [
+  'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css',
+  'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js',
+  'https://cdn.jsdelivr.net/npm/mermaid@10.9.3/dist/mermaid.min.js'
+];
+
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS)).then(() => self.skipWaiting())
+    caches.open(CACHE_NAME).then(async (cache) => {
+      await cache.addAll(CORE_ASSETS);
+      await Promise.allSettled(CDN_ASSETS.map((url) => cache.add(url)));
+    }).then(() => self.skipWaiting())
   );
 });
 
@@ -28,26 +37,26 @@ self.addEventListener('fetch', (event) => {
   const isNav = event.request.mode === 'navigate' || url.pathname.endsWith('index.html') || url.pathname.endsWith('/');
 
   if (isNav) {
-    // Network-first for HTML so new course updates appear immediately when online
     event.respondWith(
       fetch(event.request)
         .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+          if (res && res.status === 200) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', copy));
+          }
           return res;
         })
-        .catch(() => caches.match(event.request).then((r) => r || caches.match('./index.html')))
+        .catch(() => caches.match('./index.html', { ignoreSearch: true }).then((r) => r || caches.match('./')))
     );
     return;
   }
 
-  // Cache-first for static assets & CDNs (KaTeX, Mermaid, Fonts, EDT image)
   event.respondWith(
-    caches.match(event.request).then((cached) => {
+    caches.match(event.request, { ignoreSearch: true }).then((cached) => {
       if (cached) return cached;
       return fetch(event.request)
         .then((res) => {
-          if (res && res.status === 200) {
+          if (res && (res.status === 200 || res.type === 'opaque')) {
             const copy = res.clone();
             caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
           }
