@@ -1366,13 +1366,20 @@ def generate_html(data):
       </div>
 
       <div class="reader-split">
-        <aside class="reader-sidebar">
+        <aside class="reader-sidebar collapsed" id="readerSidebar">
+          <button class="sidebar-mobile-toggle" onclick="app.toggleSidebar()">
+            <span id="sidebarToggleLabel">📑 Chapitres & Fiches</span>
+            <span>▾</span>
+          </button>
           <div class="sidebar-heading">Chapitres & Fiches</div>
           <ul class="doc-nav-list" id="docList"></ul>
         </aside>
 
         <article class="doc-container">
+          <div class="doc-meta-bar" id="docMetaBar"></div>
+          <div id="docToc"></div>
           <div id="docMarkdown" class="prose"></div>
+          <div id="docPager" class="doc-pager"></div>
         </article>
       </div>
     </section>
@@ -1684,13 +1691,77 @@ def generate_html(data):
         this.searchQuery = '';
         this.edtDay = 'Tous';
         this.edtGroup = 'Tous';
+        this.revisedMap = JSON.parse(localStorage.getItem('ict_revised') || '{}');
         this.init();
       }
 
       init() {
         document.getElementById('badgeL3').innerText = DATA.l3.length;
         document.getElementById('badgeL2').innerText = DATA.l2.length;
-        this.render();
+        window.addEventListener('hashchange', () => this.applyHash());
+        if (window.location.hash) {
+          this.applyHash();
+        } else {
+          this.render();
+        }
+      }
+
+      getNoteKey(course, note) {
+        return `${course.code}/${note.rel_path || note.filename}`;
+      }
+
+      isRevised(course, note) {
+        return !!this.revisedMap[this.getNoteKey(course, note)];
+      }
+
+      toggleRevised() {
+        if (!this.activeCourse) return;
+        const note = this.activeCourse.notes[this.activeNoteIdx];
+        const key = this.getNoteKey(this.activeCourse, note);
+        if (this.revisedMap[key]) {
+          delete this.revisedMap[key];
+        } else {
+          this.revisedMap[key] = true;
+        }
+        localStorage.setItem('ict_revised', JSON.stringify(this.revisedMap));
+        this.renderSidebar();
+        this.renderDocMeta();
+      }
+
+      getCourseProgress(course) {
+        const total = course.notes.length;
+        const done = course.notes.filter(n => this.isRevised(course, n)).length;
+        return { done, total, pct: total ? Math.round((done / total) * 100) : 0 };
+      }
+
+      syncHash(hash) {
+        if (window.location.hash !== hash) {
+          history.pushState(null, '', hash);
+        }
+      }
+
+      applyHash() {
+        const h = (window.location.hash || '#l3').slice(1);
+        if (h === 'l3' || h === 'l2' || h === 'edt') {
+          this.setView(h, false);
+        } else if (h.startsWith('course/')) {
+          const parts = h.split('/');
+          const level = parts[1];
+          const code = parts[2];
+          const noteIdx = parseInt(parts[3] || '0', 10) || 0;
+          const pool = level === 'L2' ? DATA.l2 : DATA.l3;
+          const c = pool.find(item => item.code === code);
+          if (c) {
+            this.currentView = level === 'L2' ? 'l2' : 'l3';
+            this.activeCourse = c;
+            this.activeNoteIdx = Math.min(Math.max(0, noteIdx), c.notes.length - 1);
+            this.showReader(false);
+            return;
+          }
+          this.setView('l3', false);
+        } else {
+          this.setView('l3', false);
+        }
       }
 
       toggleTheme() {
@@ -1719,9 +1790,9 @@ def generate_html(data):
         document.getElementById('edtImageModal').classList.remove('open');
       }
 
-      setView(view) {
+      setView(view, updateHash = true) {
         this.currentView = view;
-        this.closeReader();
+        this.closeReader(false);
         document.getElementById('tabL3').classList.toggle('active', view === 'l3');
         document.getElementById('tabEdt').classList.toggle('active', view === 'edt');
         document.getElementById('tabL2').classList.toggle('active', view === 'l2');
@@ -1731,6 +1802,7 @@ def generate_html(data):
         if (mL3) mL3.classList.toggle('active', view === 'l3');
         if (mEdt) mEdt.classList.toggle('active', view === 'edt');
         if (mL2) mL2.classList.toggle('active', view === 'l2');
+        if (updateHash) this.syncHash('#' + view);
         this.render();
       }
 
@@ -1758,9 +1830,16 @@ def generate_html(data):
         let todayHtml = isL3 ? this.renderTodayBanner() : '';
 
         const cards = filtered.map(c => {
+          const prog = this.getCourseProgress(c);
           const statusBadge = c.has_content
             ? `<span class="status-pill status-rich">● ${c.notes_count} fiche${c.notes_count > 1 ? 's' : ''}${c.chapters_count ? ` • ${c.chapters_count} chap.` : ''}</span>`
             : `<span class="status-pill status-empty">○ Fiche prête</span>`;
+          const revBadge = prog.done > 0
+            ? `<span class="status-pill status-rich">✓ ${prog.done}/${prog.total}</span>`
+            : '';
+          const progBar = prog.done > 0
+            ? `<div class="card-progress"><div class="card-progress-fill" style="width:${prog.pct}%"></div></div>`
+            : '';
 
           return `
           <div class="card" onclick="app.openCourse('${c.code}', '${c.level}')">
@@ -1775,9 +1854,12 @@ def generate_html(data):
               <h4 class="card-title">${c.title}</h4>
               <p class="card-prof">👨‍🏫 ${c.prof ? 'Prof. ' + c.prof : 'Enseignant UY1'}</p>
             </div>
-            <div class="card-bottom">
-              <div class="card-status-row">${statusBadge}</div>
-              <span class="card-btn-open">Ouvrir <span>→</span></span>
+            <div>
+              <div class="card-bottom">
+                <div class="card-status-row">${statusBadge}${revBadge}</div>
+                <span class="card-btn-open">Ouvrir <span>→</span></span>
+              </div>
+              ${progBar}
             </div>
           </div>
           `;
@@ -1974,38 +2056,109 @@ def generate_html(data):
         }
       }
 
-      showReader() {
+      toggleSidebar() {
+        document.getElementById('readerSidebar').classList.toggle('collapsed');
+      }
+
+      showReader(updateHash = true) {
         document.getElementById('viewContainer').style.display = 'none';
         const reader = document.getElementById('readerView');
         reader.style.display = 'block';
 
         const c = this.activeCourse;
         document.getElementById('readerTitle').innerText = `${c.icon} ${c.code} — ${c.title}`;
-        document.getElementById('readerSub').innerText = `${c.level} • ${c.prof ? 'Prof. ' + c.prof + ' • ' : ''}${c.notes.length} note(s)`;
+        document.getElementById('readerSub').innerText = `${c.level} • ${c.prof ? 'Prof. ' + c.prof + ' • ' : ''}${c.notes.length} fiche(s)`;
+        document.getElementById('sidebarToggleLabel').innerText = `📑 Chapitres & Fiches (${c.notes.length})`;
 
-        const list = document.getElementById('docList');
-        list.innerHTML = c.notes.map((n, idx) => `
-          <li class="doc-nav-item ${idx === this.activeNoteIdx ? 'active' : ''}" onclick="app.selectNote(${idx})">
-            📄 ${n.slug}
-          </li>
-        `).join('');
+        if (updateHash) {
+          this.syncHash(`#course/${c.level}/${c.code}/${this.activeNoteIdx}`);
+        }
 
+        this.renderSidebar();
         this.renderDoc();
         window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      renderSidebar() {
+        const c = this.activeCourse;
+        const list = document.getElementById('docList');
+        let html = '';
+        let lastFolder = null;
+
+        c.notes.forEach((n, idx) => {
+          const folder = n.folder || '';
+          if (folder && folder !== lastFolder) {
+            html += `<li class="chapter-group-label">📂 ${folder}</li>`;
+            lastFolder = folder;
+          }
+          const rev = this.isRevised(c, n) ? '<span class="nav-rev-check" title="Révisé">✓</span>' : '';
+          html += `
+            <li class="doc-nav-item ${idx === this.activeNoteIdx ? 'active' : ''}" onclick="app.selectNote(${idx})">
+              <span class="nav-label">📄 ${n.slug}</span>
+              ${rev}
+            </li>
+          `;
+        });
+        list.innerHTML = html;
       }
 
       selectNote(idx) {
         this.activeNoteIdx = idx;
-        const items = document.querySelectorAll('.doc-nav-item');
-        items.forEach((it, i) => it.classList.toggle('active', i === idx));
+        const c = this.activeCourse;
+        this.syncHash(`#course/${c.level}/${c.code}/${idx}`);
+        this.renderSidebar();
+        // Collapse sidebar automatically on mobile after picking a note
+        if (window.innerWidth <= 900) {
+          document.getElementById('readerSidebar').classList.add('collapsed');
+        }
         this.renderDoc();
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
 
+      renderDocMeta() {
+        const c = this.activeCourse;
+        const note = c.notes[this.activeNoteIdx];
+        const isRev = this.isRevised(c, note);
+        const bar = document.getElementById('docMetaBar');
+        bar.innerHTML = `
+          <span class="doc-read-time">⏱️ Lecture estimée : ~${note.read_time || 1} min${note.folder ? ` • 📂 ${note.folder}` : ''}</span>
+          <button class="btn-revise ${isRev ? 'revised' : ''}" onclick="app.toggleRevised()">
+            ${isRev ? '✓ Fiche révisée' : '○ Marquer comme révisée'}
+          </button>
+        `;
+      }
+
       renderDoc() {
-        const note = this.activeCourse.notes[this.activeNoteIdx];
+        const c = this.activeCourse;
+        const note = c.notes[this.activeNoteIdx];
+        this.renderDocMeta();
+
+        const toc = [];
         const container = document.getElementById('docMarkdown');
-        container.innerHTML = renderMarkdown(note.content);
+        container.innerHTML = renderMarkdown(note.content, toc);
+
+        const tocEl = document.getElementById('docToc');
+        if (toc.length >= 2) {
+          const items = toc.map(t => `<li class="toc-h${t.level}"><a onclick="document.getElementById('${t.id}')?.scrollIntoView({behavior:'smooth'})">${t.text}</a></li>`).join('');
+          tocEl.innerHTML = `<details class="doc-toc"><summary>📌 Sommaire de la fiche (${toc.length} sections)</summary><ul class="doc-toc-list">${items}</ul></details>`;
+        } else {
+          tocEl.innerHTML = '';
+        }
+
+        const prev = this.activeNoteIdx > 0 ? c.notes[this.activeNoteIdx - 1] : null;
+        const next = this.activeNoteIdx < c.notes.length - 1 ? c.notes[this.activeNoteIdx + 1] : null;
+        const pager = document.getElementById('docPager');
+        if (prev || next) {
+          pager.style.display = 'grid';
+          pager.innerHTML = `
+            ${prev ? `<button class="pager-btn prev" onclick="app.selectNote(${this.activeNoteIdx - 1})"><div class="pager-dir">← Précédent</div><div class="pager-title">${prev.slug}</div></button>` : '<div></div>'}
+            ${next ? `<button class="pager-btn next" onclick="app.selectNote(${this.activeNoteIdx + 1})"><div class="pager-dir">Suivant →</div><div class="pager-title">${next.slug}</div></button>` : '<div></div>'}
+          `;
+        } else {
+          pager.style.display = 'none';
+          pager.innerHTML = '';
+        }
+
         this.renderMathAndDiagrams(container);
       }
 
@@ -2048,9 +2201,13 @@ def generate_html(data):
         }
       }
 
-      closeReader() {
+      closeReader(updateHash = true) {
         document.getElementById('readerView').style.display = 'none';
         document.getElementById('viewContainer').style.display = 'block';
+        if (updateHash) {
+          this.syncHash('#' + this.currentView);
+        }
+        this.render();
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
 
