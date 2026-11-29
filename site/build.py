@@ -1497,25 +1497,28 @@ def generate_html(data):
 </head>
 <body>
 
-  <!-- Top Glass Header -->
+  <!-- Header -->
   <header class="header">
     <div class="header-inner">
       <div class="brand" onclick="app.setView('l3')">
-        <div class="brand-badge">⚡</div>
+        <div class="brand-mark">ICT</div>
         <div class="brand-info">
-          <h1>ICT Vault • UY1</h1>
-          <p>Licence 3 Informatique • 2026-2027</p>
+          <h1>ICT4D · L3</h1>
+          <span>UY1 · Salle S107</span>
         </div>
       </div>
 
       <div class="search-wrapper">
-        <span class="search-icon">🔍</span>
-        <input type="text" class="search-input" id="globalSearch" placeholder="Rechercher cours, formules, notions... ( / )" oninput="app.search(this.value)" onfocus="if(this.value.trim()) app.search(this.value)" autocomplete="off">
+        <span class="search-icon">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        </span>
+        <input type="text" class="search-input" id="globalSearch" placeholder="Rechercher un cours, une notion, une formule..." oninput="app.search(this.value)" onfocus="if(this.value.trim()) app.search(this.value)" autocomplete="off">
+        <span class="search-kbd">/</span>
         <div id="searchResults" class="search-results-dropdown"></div>
       </div>
 
       <div class="header-actions">
-        <button class="btn-circle" onclick="app.toggleTheme()" title="Mode Sombre / Clair">🌓</button>
+        <button class="btn-icon" id="themeBtn" onclick="app.toggleTheme()" title="Changer de thème" aria-label="Changer de thème"></button>
       </div>
     </div>
   </header>
@@ -1524,15 +1527,21 @@ def generate_html(data):
   <main class="main-body">
 
     <!-- Navigation Tabs -->
-    <div class="nav-tabs">
+    <div class="nav-tabs" role="tablist">
       <button class="nav-tab-btn active" id="tabL3" onclick="app.setView('l3')">
-        📚 Licence 3 (L3) <span class="pill-count" id="badgeL3">10</span>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+        Licence 3
+        <span class="pill-count" id="badgeL3">11</span>
       </button>
       <button class="nav-tab-btn" id="tabEdt" onclick="app.setView('edt')">
-        📅 Emploi du Temps <span class="pill-count">S107</span>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+        Emploi du Temps
+        <span class="pill-count">S107</span>
       </button>
       <button class="nav-tab-btn" id="tabL2" onclick="app.setView('l2')">
-        🗄️ Archives L2 <span class="pill-count" id="badgeL2">8</span>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg>
+        Archives L2
+        <span class="pill-count" id="badgeL2">8</span>
       </button>
     </div>
 
@@ -1542,28 +1551,30 @@ def generate_html(data):
     <!-- Document Reader View -->
     <section id="readerView" class="reader-page">
       <div class="reader-top-bar">
-        <button class="btn-return" onclick="app.closeReader()">← Retour aux cours</button>
-        <div class="reader-meta-title">
-          <h2 id="readerTitle">Code</h2>
-          <p id="readerSub">Niveau • Enseignant</p>
-        </div>
+        <div class="reader-breadcrumb" id="readerBreadcrumb"></div>
+        <button class="btn-return" onclick="app.closeReader()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+          Retour
+        </button>
       </div>
 
       <div class="reader-split">
         <aside class="reader-sidebar collapsed" id="readerSidebar">
           <button class="sidebar-mobile-toggle" onclick="app.toggleSidebar()">
-            <span id="sidebarToggleLabel">📑 Chapitres & Fiches</span>
-            <span>▾</span>
+            <span id="sidebarToggleLabel">Chapitres et fiches</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
           </button>
-          <div class="sidebar-heading">Chapitres & Fiches</div>
+          <div class="sidebar-heading">Chapitres et fiches</div>
           <ul class="doc-nav-list" id="docList"></ul>
         </aside>
 
         <article class="doc-container">
-          <div class="doc-meta-bar" id="docMetaBar"></div>
-          <div id="docToc"></div>
-          <div id="docMarkdown" class="prose"></div>
-          <div id="docPager" class="doc-pager"></div>
+          <div class="doc-container-inner">
+            <div class="doc-meta-bar" id="docMetaBar"></div>
+            <div id="docToc"></div>
+            <div id="docMarkdown" class="prose"></div>
+            <div id="docPager" class="doc-pager"></div>
+          </div>
         </article>
       </div>
     </section>
@@ -1571,25 +1582,25 @@ def generate_html(data):
   </main>
 
   <footer class="footer">
-    <p>🎓 Espace de travail universitaire • Filière ICT4D • Département d'Informatique • Université de Yaoundé I</p>
+    <p>Filière ICT4D · Département d'Informatique · Université de Yaoundé I</p>
   </footer>
 
   <!-- Mobile Bottom Navigation -->
   <nav class="mobile-bottom-nav" aria-label="Navigation mobile">
     <button class="mobile-nav-btn active" id="mTabL3" onclick="app.setView('l3')">
-      <span class="m-icon">📚</span>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
       <span>L3 Cours</span>
     </button>
     <button class="mobile-nav-btn" id="mTabEdt" onclick="app.setView('edt')">
-      <span class="m-icon">📅</span>
-      <span>EDT S107</span>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+      <span>EDT</span>
     </button>
     <button class="mobile-nav-btn" id="mTabL2" onclick="app.setView('l2')">
-      <span class="m-icon">🗄️</span>
-      <span>Archives L2</span>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg>
+      <span>Archives</span>
     </button>
     <button class="mobile-nav-btn" onclick="app.focusSearch()">
-      <span class="m-icon">🔍</span>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
       <span>Chercher</span>
     </button>
   </nav>
@@ -1598,8 +1609,11 @@ def generate_html(data):
   <div class="modal-backdrop" id="edtImageModal" onclick="if(event.target===this) app.closeEdtModal()">
     <div class="modal-card">
       <div class="modal-head">
-        <h3 style="font-weight:800;">📅 Emploi du Temps Officiel — ICTL3 S1</h3>
-        <button class="btn-outline" onclick="app.closeEdtModal()">✕ Fermer</button>
+        <h3>Emploi du temps officiel — ICTL3 Semestre 1</h3>
+        <button class="btn-outline" onclick="app.closeEdtModal()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          Fermer
+        </button>
       </div>
       <img src="assets/EDT-ICTL3-S1.png" alt="Emploi du temps officiel ICTL3 Semestre 1" loading="lazy">
     </div>
@@ -1927,12 +1941,20 @@ def generate_html(data):
       init() {
         document.getElementById('badgeL3').innerText = DATA.l3.length;
         document.getElementById('badgeL2').innerText = DATA.l2.length;
+        this.updateThemeBtn();
         window.addEventListener('hashchange', () => this.applyHash());
         if (window.location.hash) {
           this.applyHash();
         } else {
           this.render();
         }
+      }
+
+      updateThemeBtn() {
+        const btn = document.getElementById('themeBtn');
+        if (!btn) return;
+        const isLight = document.documentElement.classList.contains('light');
+        btn.innerHTML = icon(isLight ? 'moon' : 'sun', 16);
       }
 
       getNoteKey(course, note) {
@@ -1998,6 +2020,7 @@ def generate_html(data):
         const isLight = document.documentElement.classList.contains('light');
         document.documentElement.classList.toggle('dark', !isLight);
         localStorage.setItem('theme', isLight ? 'light' : 'dark');
+        this.updateThemeBtn();
         if (document.getElementById('readerView').style.display === 'block') {
           this.renderMathAndDiagrams(document.getElementById('docMarkdown'));
         }
@@ -2041,9 +2064,9 @@ def generate_html(data):
         container.style.display = 'block';
 
         if (this.currentView === 'l3') {
-          container.innerHTML = this.renderCoursesView(DATA.l3, 'Licence 3 (Semestre 1)', true);
+          container.innerHTML = this.renderCoursesView(DATA.l3, 'Licence 3 · Semestre 1', true);
         } else if (this.currentView === 'l2') {
-          container.innerHTML = this.renderCoursesView(DATA.l2, 'Archives Licence 2 (L2)', false);
+          container.innerHTML = this.renderCoursesView(DATA.l2, 'Archives · Licence 2', false);
         } else if (this.currentView === 'edt') {
           container.innerHTML = this.renderTimetableView();
         }
@@ -2056,15 +2079,17 @@ def generate_html(data):
           filtered = courses.filter(c => c.code.toLowerCase().includes(q) || c.title.toLowerCase().includes(q) || (c.prof && c.prof.toLowerCase().includes(q)));
         }
 
+        const totalNotes = courses.reduce((acc, c) => acc + c.notes_count, 0);
+        const totalRevised = courses.reduce((acc, c) => acc + this.getCourseProgress(c).done, 0);
         let todayHtml = isL3 ? this.renderTodayBanner() : '';
 
         const cards = filtered.map(c => {
           const prog = this.getCourseProgress(c);
           const statusBadge = c.has_content
-            ? `<span class="status-pill status-rich">● ${c.notes_count} fiche${c.notes_count > 1 ? 's' : ''}${c.chapters_count ? ` • ${c.chapters_count} chap.` : ''}</span>`
-            : `<span class="status-pill status-empty">○ Fiche prête</span>`;
+            ? `<span class="status-pill status-rich">${c.notes_count} fiche${c.notes_count > 1 ? 's' : ''}${c.chapters_count ? ` · ${c.chapters_count} chap.` : ''}</span>`
+            : `<span class="status-pill status-empty">En attente</span>`;
           const revBadge = prog.done > 0
-            ? `<span class="status-pill status-rich">✓ ${prog.done}/${prog.total}</span>`
+            ? `<span class="status-pill status-rich">${icon('check', 12)} ${prog.done}/${prog.total}</span>`
             : '';
           const progBar = prog.done > 0
             ? `<div class="card-progress"><div class="card-progress-fill" style="width:${prog.pct}%"></div></div>`
@@ -2075,18 +2100,18 @@ def generate_html(data):
             <div>
               <div class="card-meta-row">
                 <div class="card-icon-code">
-                  <span class="card-emoji">${c.icon}</span>
+                  <span class="course-icon-box">${icon(c.icon, 16)}</span>
                   <span class="card-code">${c.code}</span>
                 </div>
                 <span class="card-tag">${c.tag}</span>
               </div>
               <h4 class="card-title">${c.title}</h4>
-              <p class="card-prof">👨‍🏫 ${c.prof ? 'Prof. ' + c.prof : 'Enseignant UY1'}</p>
+              <p class="card-prof">${icon('user', 13)} ${c.prof ? 'Prof. ' + c.prof : 'Enseignant UY1'}</p>
             </div>
             <div>
               <div class="card-bottom">
                 <div class="card-status-row">${statusBadge}${revBadge}</div>
-                <span class="card-btn-open">Ouvrir <span>→</span></span>
+                <span class="card-btn-open">Ouvrir ${icon('chevron-right', 14)}</span>
               </div>
               ${progBar}
             </div>
@@ -2095,23 +2120,22 @@ def generate_html(data):
         }).join('');
 
         return `
-          <div class="hero-card">
-            <div class="hero-left">
+          <div class="overview-bar">
+            <div class="overview-title">
               <h2>${title}</h2>
-              <p>${isL3 ? 'Filière ICT4D • Salle S107 • Université de Yaoundé I' : 'Archives complètes de votre deuxième année (L2)'}</p>
+              <p>${isL3 ? 'Filière ICT4D · Salle S107 · Université de Yaoundé I' : 'Notes et ressources conservées de votre deuxième année'}</p>
             </div>
-            <div class="hero-badges">
-              <div class="glass-chip">
-                <div class="num">${filtered.length}</div>
-                <div class="lbl">Matières</div>
-              </div>
+            <div class="overview-stats">
+              <div class="stat-pill"><strong>${filtered.length}</strong> matières</div>
+              <div class="stat-pill"><strong>${totalNotes}</strong> fiches</div>
+              ${totalRevised > 0 ? `<div class="stat-pill">${icon('check', 13)} <strong>${totalRevised}/${totalNotes}</strong> révisées</div>` : ''}
             </div>
           </div>
 
           ${todayHtml}
 
-          <div class="grid-header">
-            <h3>📚 Unités d'Enseignement</h3>
+          <div class="section-header">
+            <span class="section-title">${icon('book', 14)} Unités d'enseignement</span>
           </div>
           <div class="courses-grid">
             ${cards || '<p style="color:var(--text-muted); grid-column:1/-1;">Aucun cours trouvé pour cette recherche.</p>'}
@@ -2122,7 +2146,7 @@ def generate_html(data):
       renderSlotChips(codes) {
         return codes.map(code => {
           const clean = code.trim();
-          return `<span class="edt-chip" onclick="event.stopPropagation(); app.openWikilink('${clean}')">📖 ${clean}</span>`;
+          return `<span class="edt-chip" onclick="event.stopPropagation(); app.openWikilink('${clean}')">${clean}</span>`;
         }).join('');
       }
 
@@ -2133,22 +2157,22 @@ def generate_html(data):
 
         const items = todayList.map(item => `
           <div class="today-item" onclick="app.openWikilink('${item.codes[0]}')">
-            <span class="today-time-badge">⏰ ${item.time}</span>
+            <span class="today-time">${icon('clock', 13)} ${item.time}</span>
             <div class="edt-chips">${this.renderSlotChips(item.codes)}</div>
             <div class="today-footer">
-              <span>Groupe : <strong>${item.group}</strong></span>
-              <span style="color:var(--accent); font-weight:700;">📍 ${item.room}</span>
+              <span>Groupe <strong>${item.group}</strong></span>
+              <span>${icon('map-pin', 12)} ${item.room}</span>
             </div>
           </div>
         `).join('');
 
         return `
           <div class="today-section">
-            <div class="today-top">
-              <h3>⚡ Planning d'Aujourd'hui (${today})</h3>
-              <span class="room-badge">📍 Salle S107</span>
+            <div class="section-header">
+              <span class="section-title">${icon('calendar', 14)} Planning du jour · ${today}</span>
+              <span class="room-tag">${icon('map-pin', 12)} Salle S107</span>
             </div>
-            ${items ? `<div class="today-grid">${items}</div>` : '<p style="color:var(--text-muted);">Aucun cours prévu aujourd\\'hui. Bonnes révisions !</p>'}
+            ${items ? `<div class="today-grid">${items}</div>` : '<div class="today-empty">Aucun cours prévu aujourd\\'hui. Bonnes révisions.</div>'}
           </div>
         `;
       }
@@ -2178,28 +2202,28 @@ def generate_html(data):
             </div>
             <div class="edt-chips">${this.renderSlotChips(item.codes)}</div>
             <div class="edt-meta-line">
-              <span>Groupe : <strong>${item.group}</strong></span>
-              <span style="color:var(--accent); font-weight:700;">📍 ${item.room}</span>
+              <span>Groupe <strong>${item.group}</strong></span>
+              <span>${icon('map-pin', 12)} ${item.room}</span>
             </div>
           </div>
         `).join('');
 
         return `
-          <div class="hero-card">
-            <div class="hero-left">
-              <h2>📅 Emploi du Temps Semestre 1</h2>
-              <p>Filière ICT4D-ICTL3 • Salle S107 • Année 2026-2027</p>
+          <div class="overview-bar">
+            <div class="overview-title">
+              <h2>Emploi du temps · Semestre 1</h2>
+              <p>Filière ICT4D-ICTL3 · Salle S107 · Année 2026-2027</p>
             </div>
-            <div class="hero-badges">
-              <button class="btn-outline" onclick="app.openEdtModal()">🖼️ Image officielle</button>
+            <div class="overview-stats">
+              <button class="btn-outline" onclick="app.openEdtModal()">${icon('image', 15)} Grille officielle</button>
             </div>
           </div>
 
           <div class="timetable-wrap">
-            <div style="font-size:0.85rem; font-weight:700; color:var(--text-sub); margin-bottom:0.5rem;">Filtrer par jour :</div>
+            <div class="filter-group-label">Jour</div>
             <div class="filter-pills-row">${dayPills}</div>
 
-            <div style="font-size:0.85rem; font-weight:700; color:var(--text-sub); margin-bottom:0.5rem;">Filtrer par groupe :</div>
+            <div class="filter-group-label">Groupe</div>
             <div class="filter-pills-row">${groupPills}</div>
 
             <div class="edt-cards-list">
@@ -2295,9 +2319,7 @@ def generate_html(data):
         reader.style.display = 'block';
 
         const c = this.activeCourse;
-        document.getElementById('readerTitle').innerText = `${c.icon} ${c.code} — ${c.title}`;
-        document.getElementById('readerSub').innerText = `${c.level} • ${c.prof ? 'Prof. ' + c.prof + ' • ' : ''}${c.notes.length} fiche(s)`;
-        document.getElementById('sidebarToggleLabel').innerText = `📑 Chapitres & Fiches (${c.notes.length})`;
+        document.getElementById('sidebarToggleLabel').innerText = `Chapitres et fiches (${c.notes.length})`;
 
         if (updateHash) {
           this.syncHash(`#course/${c.level}/${c.code}/${this.activeNoteIdx}`);
@@ -2306,6 +2328,22 @@ def generate_html(data):
         this.renderSidebar();
         this.renderDoc();
         window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      renderBreadcrumb() {
+        const c = this.activeCourse;
+        const note = c.notes[this.activeNoteIdx];
+        const lvlLabel = c.level === 'L2' ? 'Archives L2' : 'Licence 3';
+        const parts = [
+          `<span class="crumb-link" onclick="app.setView('${c.level.toLowerCase()}')">${lvlLabel}</span>`,
+          icon('chevron-right', 14),
+          `<span class="crumb-link" onclick="app.selectNote(0)">${c.code} · ${c.title}</span>`
+        ];
+        if (note.folder) {
+          parts.push(icon('chevron-right', 14), `<span>${note.folder}</span>`);
+        }
+        parts.push(icon('chevron-right', 14), `<span class="crumb-current">${note.slug}</span>`);
+        document.getElementById('readerBreadcrumb').innerHTML = parts.join('');
       }
 
       renderSidebar() {
@@ -2317,13 +2355,13 @@ def generate_html(data):
         c.notes.forEach((n, idx) => {
           const folder = n.folder || '';
           if (folder && folder !== lastFolder) {
-            html += `<li class="chapter-group-label">📂 ${folder}</li>`;
+            html += `<li class="chapter-group-label">${icon('folder', 13)} ${folder}</li>`;
             lastFolder = folder;
           }
-          const rev = this.isRevised(c, n) ? '<span class="nav-rev-check" title="Révisé">✓</span>' : '';
+          const rev = this.isRevised(c, n) ? `<span class="nav-rev-check" title="Révisé">${icon('check', 13)}</span>` : '';
           html += `
             <li class="doc-nav-item ${idx === this.activeNoteIdx ? 'active' : ''}" onclick="app.selectNote(${idx})">
-              <span class="nav-label">📄 ${n.slug}</span>
+              <span class="nav-label">${icon('file-text', 14)} ${n.slug}</span>
               ${rev}
             </li>
           `;
@@ -2336,7 +2374,6 @@ def generate_html(data):
         const c = this.activeCourse;
         this.syncHash(`#course/${c.level}/${c.code}/${idx}`);
         this.renderSidebar();
-        // Collapse sidebar automatically on mobile after picking a note
         if (window.innerWidth <= 900) {
           document.getElementById('readerSidebar').classList.add('collapsed');
         }
@@ -2350,9 +2387,9 @@ def generate_html(data):
         const isRev = this.isRevised(c, note);
         const bar = document.getElementById('docMetaBar');
         bar.innerHTML = `
-          <span class="doc-read-time">⏱️ Lecture estimée : ~${note.read_time || 1} min${note.folder ? ` • 📂 ${note.folder}` : ''}</span>
+          <span class="doc-read-time">${icon('clock', 14)} Lecture estimée : ~${note.read_time || 1} min${c.prof ? ` · Prof. ${c.prof}` : ''}</span>
           <button class="btn-revise ${isRev ? 'revised' : ''}" onclick="app.toggleRevised()">
-            ${isRev ? '✓ Fiche révisée' : '○ Marquer comme révisée'}
+            ${icon('check', 13)} ${isRev ? 'Fiche révisée' : 'Marquer comme révisée'}
           </button>
         `;
       }
@@ -2360,6 +2397,7 @@ def generate_html(data):
       renderDoc() {
         const c = this.activeCourse;
         const note = c.notes[this.activeNoteIdx];
+        this.renderBreadcrumb();
         this.renderDocMeta();
 
         const toc = [];
@@ -2369,7 +2407,7 @@ def generate_html(data):
         const tocEl = document.getElementById('docToc');
         if (toc.length >= 2) {
           const items = toc.map(t => `<li class="toc-h${t.level}"><a onclick="document.getElementById('${t.id}')?.scrollIntoView({behavior:'smooth'})">${t.text}</a></li>`).join('');
-          tocEl.innerHTML = `<details class="doc-toc"><summary>📌 Sommaire de la fiche (${toc.length} sections)</summary><ul class="doc-toc-list">${items}</ul></details>`;
+          tocEl.innerHTML = `<details class="doc-toc"><summary>${icon('list', 14)} Sommaire de la fiche (${toc.length})</summary><ul class="doc-toc-list">${items}</ul></details>`;
         } else {
           tocEl.innerHTML = '';
         }
@@ -2380,8 +2418,8 @@ def generate_html(data):
         if (prev || next) {
           pager.style.display = 'grid';
           pager.innerHTML = `
-            ${prev ? `<button class="pager-btn prev" onclick="app.selectNote(${this.activeNoteIdx - 1})"><div class="pager-dir">← Précédent</div><div class="pager-title">${prev.slug}</div></button>` : '<div></div>'}
-            ${next ? `<button class="pager-btn next" onclick="app.selectNote(${this.activeNoteIdx + 1})"><div class="pager-dir">Suivant →</div><div class="pager-title">${next.slug}</div></button>` : '<div></div>'}
+            ${prev ? `<button class="pager-btn prev" onclick="app.selectNote(${this.activeNoteIdx - 1})"><div class="pager-dir">Précédent</div><div class="pager-title">${prev.slug}</div></button>` : '<div></div>'}
+            ${next ? `<button class="pager-btn next" onclick="app.selectNote(${this.activeNoteIdx + 1})"><div class="pager-dir">Suivant</div><div class="pager-title">${next.slug}</div></button>` : '<div></div>'}
           `;
         } else {
           pager.style.display = 'none';
