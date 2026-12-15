@@ -17,7 +17,7 @@ COURSE_META = {
     "ICT301": {"name": "Architecture logicielle et conception", "icon": "layers", "color": "violet", "tag": "Architecture"},
     "ICT303": {"name": "Réseaux & Télécommunications", "icon": "globe", "color": "cyan", "tag": "Réseaux"},
     "ICT304": {"name": "Architecture des Ordinateurs & Systèmes", "icon": "cpu", "color": "blue", "tag": "Architecture"},
-    "ICT305": {"name": "Développement d'Applications Mobiles", "icon": "smartphone", "color": "emerald", "tag": "Mobile"},
+    "ICT305": {"name": "Développement d'Applications Web", "icon": "globe", "color": "emerald", "tag": "Web Dev"},
     "ICT307": {"name": "Génie Logiciel & Conception", "icon": "layers", "color": "amber", "tag": "Software Eng."},
     "ICT313": {"name": "Systèmes & Architectures Distribuées", "icon": "network", "color": "blue", "tag": "Distributed Sys"},
     "ICT315": {"name": "Gestion des Systèmes d'Information", "icon": "bar-chart", "color": "teal", "tag": "Systèmes d'Info"},
@@ -193,7 +193,7 @@ def build_data():
     }
 
 def generate_html(data):
-    data_json = json.dumps(data, ensure_ascii=False)
+    data_json = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
     
     html = """<!DOCTYPE html>
 <html lang="fr" class="dark">
