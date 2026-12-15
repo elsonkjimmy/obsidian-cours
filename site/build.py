@@ -215,10 +215,12 @@ def generate_html(data):
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/mermaid@10.9.3/dist/mermaid.min.js" crossorigin="anonymous"></script>
   <script>
-    if (localStorage.getItem('theme') === 'light') {
-      document.documentElement.classList.add('light');
-      document.documentElement.classList.remove('dark');
-    }
+    try {
+      if (localStorage.getItem('theme') === 'light') {
+        document.documentElement.classList.add('light');
+        document.documentElement.classList.remove('dark');
+      }
+    } catch (e) {}
   </script>
   <style>
     :root {
@@ -1443,7 +1445,7 @@ def generate_html(data):
     /* Modal */
     .modal-backdrop {
       position: fixed;
-      inset: 0;
+      top: 0; right: 0; bottom: 0; left: 0;
       z-index: 100;
       background: rgba(0, 0, 0, 0.75);
       backdrop-filter: blur(6px);
@@ -1527,7 +1529,7 @@ def generate_html(data):
     .drawer-backdrop {
       display: none;
       position: fixed;
-      inset: 0;
+      top: 0; right: 0; bottom: 0; left: 0;
       z-index: 105;
       background: rgba(0, 0, 0, 0.65);
       backdrop-filter: blur(4px);
@@ -1595,7 +1597,7 @@ def generate_html(data):
     .mobile-search-btn { display: none; }
     .search-modal {
       position: fixed;
-      inset: 0;
+      top: 0; right: 0; bottom: 0; left: 0;
       z-index: 120;
       background: rgba(0, 0, 0, 0.72);
       backdrop-filter: blur(8px);
@@ -2092,18 +2094,18 @@ def generate_html(data):
         return `\\n@@CODE_BLOCK_${idx}@@\\n`;
       });
 
-      // 2. Isolate display math $$...$$
-      text = text.replace(/(?<!\\\\)\\$\\$([\\s\\S]+?)\\$\\$/g, (m, tex) => {
+      // 2. Isolate display math $$...$$ (no lookbehind for iOS <16.4 compat)
+      text = text.replace(/(^|[^\\\\])\\$\\$([\\s\\S]+?)\\$\\$/g, (m, pre, tex) => {
         const idx = mathBlocks.length;
         mathBlocks.push({ display: true, tex: tex.trim() });
-        return `\\n@@MATH_BLOCK_${idx}@@\\n`;
+        return `${pre}\\n@@MATH_BLOCK_${idx}@@\\n`;
       });
 
-      // 3. Isolate inline math $...$
-      text = text.replace(/(?<!\\\\)\\$([^\\n$]+?)\\$/g, (m, tex) => {
+      // 3. Isolate inline math $...$ (no lookbehind for iOS <16.4 compat)
+      text = text.replace(/(^|[^\\\\])\\$([^\\n$]+?)\\$/g, (m, pre, tex) => {
         const idx = mathBlocks.length;
         mathBlocks.push({ display: false, tex: tex.trim() });
-        return `@@MATH_BLOCK_${idx}@@`;
+        return `${pre}@@MATH_BLOCK_${idx}@@`;
       });
 
       // 4. Isolate inline code `...`
@@ -2317,6 +2319,16 @@ def generate_html(data):
       return html;
     }
 
+    function storageGet(key, fallback = null) {
+      try { const v = localStorage.getItem(key); return v === null ? fallback : v; } catch (e) { return fallback; }
+    }
+    function storageSet(key, val) {
+      try { localStorage.setItem(key, val); } catch (e) {}
+    }
+    function storageJson(key, fallback) {
+      try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch (e) { return fallback; }
+    }
+
     class App {
       constructor() {
         this.currentView = 'l3';
@@ -2324,13 +2336,13 @@ def generate_html(data):
         this.activeNoteIdx = 0;
         this.searchQuery = '';
         this.edtDay = 'Tous';
-        this.favGroup = localStorage.getItem('ict_group') || 'Tous';
+        this.favGroup = storageGet('ict_group', 'Tous');
         this.edtGroup = this.favGroup;
-        this.fontSize = parseInt(localStorage.getItem('ict_fontsize') || '15', 10);
+        this.fontSize = parseInt(storageGet('ict_fontsize', '15'), 10) || 15;
         this.flashcardsMode = false;
-        this.revisedMap = JSON.parse(localStorage.getItem('ict_revised') || '{}');
-        this.pinnedMap = JSON.parse(localStorage.getItem('ict_pinned') || '{}');
-        this.notesMap = JSON.parse(localStorage.getItem('ict_mynotes') || '{}');
+        this.revisedMap = storageJson('ict_revised', {});
+        this.pinnedMap = storageJson('ict_pinned', {});
+        this.notesMap = storageJson('ict_mynotes', {});
         this.init();
       }
 
@@ -2380,7 +2392,7 @@ def generate_html(data):
         } else {
           this.revisedMap[key] = true;
         }
-        localStorage.setItem('ict_revised', JSON.stringify(this.revisedMap));
+        storageSet('ict_revised', JSON.stringify(this.revisedMap));
         this.renderSidebar();
         this.renderDocMeta();
       }
@@ -2398,7 +2410,7 @@ def generate_html(data):
         } else {
           this.pinnedMap[key] = true;
         }
-        localStorage.setItem('ict_pinned', JSON.stringify(this.pinnedMap));
+        storageSet('ict_pinned', JSON.stringify(this.pinnedMap));
         this.renderDocMeta();
       }
 
@@ -2469,7 +2481,7 @@ def generate_html(data):
         document.documentElement.classList.toggle('light');
         const isLight = document.documentElement.classList.contains('light');
         document.documentElement.classList.toggle('dark', !isLight);
-        localStorage.setItem('theme', isLight ? 'light' : 'dark');
+        storageSet('theme', isLight ? 'light' : 'dark');
         this.updateThemeBtn();
         if (document.getElementById('readerView').style.display === 'block') {
           this.renderMathAndDiagrams(document.getElementById('docMarkdown'));
@@ -2625,7 +2637,7 @@ def generate_html(data):
       setFavGroup(g) {
         this.favGroup = g;
         this.edtGroup = g;
-        localStorage.setItem('ict_group', g);
+        storageSet('ict_group', g);
         this.render();
       }
 
@@ -2906,7 +2918,7 @@ def generate_html(data):
 
       changeFontSize(delta) {
         this.fontSize = Math.min(20, Math.max(13, this.fontSize + delta));
-        localStorage.setItem('ict_fontsize', String(this.fontSize));
+        storageSet('ict_fontsize', String(this.fontSize));
         this.applyFontSize();
       }
 
@@ -2998,7 +3010,7 @@ def generate_html(data):
         } else {
           delete this.notesMap[key];
         }
-        localStorage.setItem('ict_mynotes', JSON.stringify(this.notesMap));
+        storageSet('ict_mynotes', JSON.stringify(this.notesMap));
       }
 
       renderDoc() {
@@ -3208,11 +3220,14 @@ def generate_html(data):
       }
     });
 
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
+    window.addEventListener('load', () => {
+      if (document.getElementById('readerView')?.style.display === 'block') {
+        app.renderMathAndDiagrams(document.getElementById('docMarkdown'));
+      }
+      if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register('sw.js').catch(() => {});
-      });
-    }
+      }
+    });
   </script>
 </body>
 </html>"""
