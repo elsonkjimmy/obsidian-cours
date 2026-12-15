@@ -14,7 +14,7 @@ SITE_DIR = os.path.join(ROOT_DIR, "site")
 COURSE_META = {
     # L3
     "ICT300": {"name": "Bases de Données Avancées", "icon": "database", "color": "indigo", "tag": "Data & Backend"},
-    "ICT301": {"name": "Software & System Security", "icon": "shield", "color": "rose", "tag": "Cybersécurité"},
+    "ICT301": {"name": "Architecture logicielle et conception", "icon": "layers", "color": "violet", "tag": "Architecture"},
     "ICT303": {"name": "Réseaux & Télécommunications", "icon": "globe", "color": "cyan", "tag": "Réseaux"},
     "ICT304": {"name": "Architecture des Ordinateurs & Systèmes", "icon": "cpu", "color": "blue", "tag": "Architecture"},
     "ICT305": {"name": "Développement d'Applications Mobiles", "icon": "smartphone", "color": "emerald", "tag": "Mobile"},
